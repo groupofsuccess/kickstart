@@ -196,7 +196,7 @@ body{font-size:16px;line-height:1.62}
 .nav-arrow::after{content:'';position:absolute;right:1px;top:4.4px;width:6px;height:6px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg)}
 .nav-arrow--left{transform:scaleX(-1)}
 
-/* RG UNIFIED ACCESS — halaman akses sahaja; modul latihan asal dikekalkan. */
+/* RG ACCESS GUARD — halaman akses sahaja; modul latihan asal dikekalkan. */
 #ksAppRoot[hidden],#ksAccessGate[hidden]{display:none!important}
 #ksAccessGate{max-width:540px;margin:7vh auto 30px;padding:30px;background:#fff;border:1px solid #e8dfe2;border-radius:22px;box-shadow:0 17px 40px #41253210;color:#28222a}
 #ksAccessGate .ks-mark{font-size:11px;letter-spacing:.15em;color:#9d2344;font-weight:800}
@@ -219,9 +219,9 @@ body{font-size:16px;line-height:1.62}
 </head>
 <body>
 <section id="ksAccessGate" data-handoff="" data-login="" data-join="" aria-label="Pengesahan ahli Vault">
-  <div class="ks-mark">RG · UNIFIED ACCESS</div>
+  <div class="ks-mark">RG · ACCESS GUARD</div>
   <h1>RG Kick-Start</h1>
-  <p>Aplikasi ini untuk ahli Sales &amp; Marketing Vault. Ahli sedia ada dan CM boleh mengesahkan keahlian tanpa Token Code.</p>
+  <p>Aplikasi ini untuk ahli Sales &amp; Marketing Vault. Ahli sedia ada boleh mengesahkan keahlian tanpa Token Code.</p>
   <button class="ks-action" id="ksMemberLogin" type="button">Sahkan Keahlian Vault</button>
   <section id="ksVerifyPanel" hidden aria-label="Kod pengesahan Telegram" style="margin:17px 0 0;border-top:1px solid #ebdfe4;padding-top:15px">
     <p>Kami perlu mengenali akaun Telegram anda pada pengaktifan pertama di pelayar ini.</p>
@@ -242,7 +242,7 @@ body{font-size:16px;line-height:1.62}
       <button id="ksJoinButton" class="ks-action" type="submit">Teruskan ke Pendaftaran Vault</button>
     </form>
   </details>
-  <div class="ks-help"><p>Pengesahan pertama sahaja melalui bot Telegram rasmi. Selepas itu, Kick-Start dibuka secara automatik apabila sesi masih sah.</p></div>
+  <div class="ks-help"><p>Pengesahan pertama perlu melalui bot Telegram rasmi. Selepas itu, Kick-Start dibuka secara automatik apabila sesi masih sah.</p></div>
 </section>
 
 <div id="screenCover" class="screen-cover"></div>
