@@ -56,11 +56,17 @@
     if(!meta||!meta.ready)throw new Error('Tiada respons daripada backend. Semak sambungan dan deployment Apps Script.');
     if(meta.ok===false)throw new Error(meta.error||'Permintaan gagal.');
     if(!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>95)throw new Error('Format respons backend tidak sah.');
-    const chunks=[];
-    for(let i=0;i<meta.parts;i++){
-      const part=await jsonp({ks_id:id,ks_part:i},17000);
-      if(!part||!part.ready||typeof part.part!=='string')throw new Error('Sebahagian respons telah tamat tempoh. Sila cuba lagi.');
-      chunks.push(part.part);
+    // Ambil sehingga empat ketul serentak, tetapi kekalkan susunan asal.
+    // Ini mengurangkan tempoh muat data besar tanpa mengubah protokol JSONP.
+    const chunks=new Array(meta.parts);
+    for(let offset=0;offset<meta.parts;offset+=4){
+      const indices=Array.from({length:Math.min(4,meta.parts-offset)},(_,i)=>offset+i);
+      const batch=await Promise.all(indices.map(async i=>{
+        const part=await jsonp({ks_id:id,ks_part:i},17000);
+        if(!part||!part.ready||typeof part.part!=='string')throw new Error('Sebahagian respons telah tamat tempoh. Sila cuba lagi.');
+        return [i,part.part];
+      }));
+      for(const [index,piece] of batch)chunks[index]=piece;
     }
     const b64=chunks.join('').replace(/-/g,'+').replace(/_/g,'/');
     const bytes=Uint8Array.from(atob(b64),x=>x.charCodeAt(0));
