@@ -222,7 +222,16 @@ body{font-size:16px;line-height:1.62}
   <div class="ks-mark">RG · UNIFIED ACCESS</div>
   <h1>RG Kick-Start</h1>
   <p>Aplikasi ini untuk ahli Sales &amp; Marketing Vault. Ahli sedia ada dan CM boleh mengesahkan keahlian tanpa Token Code.</p>
-  <a class="ks-action" id="ksMemberLogin" href="#" target="_top">Sahkan Keahlian Vault</a>
+  <button class="ks-action" id="ksMemberLogin" type="button">Sahkan Keahlian Vault</button>
+  <section id="ksVerifyPanel" hidden aria-label="Kod pengesahan Telegram" style="margin:17px 0 0;border-top:1px solid #ebdfe4;padding-top:15px">
+    <p>Kami perlu mengenali akaun Telegram anda pada pengaktifan pertama di pelayar ini.</p>
+    <a class="ks-action" id="ksBotLink" href="#" target="_blank" rel="noopener noreferrer">Buka bot Telegram rasmi</a>
+    <label for="ksOtpCode">Kod enam digit daripada bot</label>
+    <input id="ksOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="letter-spacing:.18em;text-align:center;font-size:20px" />
+    <button class="ks-action" id="ksVerifyCode" type="button">Sahkan kod</button>
+    <button class="ks-action ks-retry" id="ksCancelVerify" type="button">Kembali</button>
+    <p class="ks-note">Pengesahan kali pertama sahaja. Selepas berjaya, Kick-Start terbuka secara automatik.</p>
+  </section>
   <button class="ks-action ks-retry" id="ksRetry" type="button" hidden>Semak Sesi Semula</button>
   <div id="ksAuthMessage" class="ks-msg" role="status" aria-live="polite" hidden></div>
   <details class="ks-new-member" id="ksJoinPanel">
@@ -233,7 +242,7 @@ body{font-size:16px;line-height:1.62}
       <button id="ksJoinButton" class="ks-action" type="submit">Teruskan ke Pendaftaran Vault</button>
     </form>
   </details>
-  <div class="ks-help"><p>Pengesahan pertama menggunakan bot Telegram rasmi. Selepas berjaya, sesi disimpan dalam pelayar dan disemak oleh RG Access Guard apabila membuka tools.</p></div>
+  <div class="ks-help"><p>Pengesahan pertama sahaja melalui bot Telegram rasmi. Selepas itu, Kick-Start dibuka secara automatik apabila sesi masih sah.</p></div>
 </section>
 
 <div id="screenCover" class="screen-cover"></div>
@@ -521,13 +530,14 @@ body{font-size:16px;line-height:1.62}
  const $=id=>document.getElementById(id);
  const gate=$('ksAccessGate'),app=$('ksAppRoot'),msg=$('ksAuthMessage'),retry=$('ksRetry');
  const login=$('ksMemberLogin'),joinForm=$('ksJoinForm'),joinInput=$('ksJoinToken'),joinButton=$('ksJoinButton');
- let loginUrl='',joinUrl='';
+ const verifyPanel=$('ksVerifyPanel'),botLink=$('ksBotLink'),otpCode=$('ksOtpCode'),verifyCode=$('ksVerifyCode'),cancelVerify=$('ksCancelVerify');
+ let challenge='',joinUrl='';
  let session='',working=false,storageReady=false;
  window.KS_APPROVED=false;window.KS_guardSession='';
  function tell(t){msg.textContent=t||'';msg.hidden=!t;}
- function busy(b){working=!!b;retry.disabled=!!b;login.setAttribute('aria-disabled',b?'true':'false');}
+ function busy(b){working=!!b;retry.disabled=!!b;login.disabled=!!b;verifyCode.disabled=!!b;login.setAttribute('aria-disabled',b?'true':'false');}
  function lock(message){window.KS_APPROVED=false;window.KS_guardSession='';app.hidden=true;app.setAttribute('aria-hidden','true');gate.hidden=false;if(message)tell(message);}
- function unlock(value){session=value;window.KS_guardSession=value;window.KS_APPROVED=true;gate.hidden=true;app.hidden=false;app.removeAttribute('aria-hidden');retry.hidden=true;
+ function unlock(value){session=value;window.KS_guardSession=value;window.KS_APPROVED=true;verifyPanel.hidden=true;gate.hidden=true;app.hidden=false;app.removeAttribute('aria-hidden');retry.hidden=true;
    if(!window.KS_ALREADY_BOOTED){window.KS_ALREADY_BOOTED=true;if(typeof window.KS_boot==='function')window.KS_boot();}}
  function rpc(name,value,cb){
    if(!window.KS_API){busy(false);tell('Sambungan backend belum dikonfigurasi.');return;}
@@ -552,16 +562,48 @@ body{font-size:16px;line-height:1.62}
  async function loadPublicSettings(){
    try{
      const cfg=await window.KS_API.publicConfig();
-     loginUrl=String(cfg.loginUrl||'');joinUrl=String(cfg.joinUrl||'');
-     if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\?rg_login=1&rg_target=kickstart$/.test(loginUrl))
-       throw Error('Pautan RG Unified Access belum ditetapkan di backend.');
-     login.href=loginUrl;login.setAttribute('aria-disabled','false');
+     joinUrl=String(cfg.joinUrl||'');
      if(!joinUrl){joinButton.disabled=true;joinButton.title='Pautan pendaftaran Vault belum tersedia.';}
-   }catch(e){login.removeAttribute('href');login.setAttribute('aria-disabled','true');
-     tell(e&&e.message||'Tetapan pengesahan tidak tersedia.');}
+   }catch(e){tell(e&&e.message||'Tetapan pendaftaran tidak tersedia.');}
  }
- login.removeAttribute('href');login.setAttribute('aria-disabled','true');
  loadPublicSettings();
+ // Login dibuat pada GitHub sendiri. Tiada redirect kembali dari iframe Google.
+ function authFail(err){busy(false);tell(String(err&&err.message||'Sambungan pengesahan terganggu. Cuba lagi.'));}
+ function startUnified(){
+   if(working||window.KS_APPROVED)return;
+   busy(true);tell('Menyediakan pengesahan keahlian Vault…');
+   window.KS_API.call('KG_unifiedStart',[]).then(out=>{
+     busy(false);
+     if(!out||!out.ok||!/^[a-f0-9]{32}$/.test(String(out.challenge||''))||
+       !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=rgua_[a-f0-9]{32}$/.test(String(out.telegramUrl||''))){
+       tell(out&&out.message||'Pengesahan tidak tersedia. Cuba lagi.');return;
+     }
+     challenge=out.challenge;botLink.href=out.telegramUrl;otpCode.value='';
+     verifyPanel.hidden=false;login.hidden=true;tell('Buka bot Telegram rasmi dan masukkan kod yang dihantar kepada akaun anda.');
+   }).catch(authFail);
+ }
+ function verifyUnified(){
+   if(working||!challenge)return;
+   const code=String(otpCode.value||'').replace(/\D/g,'');
+   if(!/^[0-9]{6}$/.test(code)){tell('Masukkan kod enam digit daripada bot Telegram.');return;}
+   busy(true);tell('Mengesahkan identiti dan keahlian Vault…');
+   window.KS_API.call('KG_unifiedVerify',[challenge,code]).then(out=>{
+     busy(false);
+     if(!out||!out.ok||!sessionPattern.test(String(out.session||''))){
+       tell(out&&out.message||'Pengesahan tidak berjaya. Cuba lagi.');return;
+     }
+     try{save(out.session);}catch(_){tell('Sesi disahkan, tetapi pelayar menyekat simpanan. Semak tetapan pelayar.');return;}
+     challenge='';otpCode.value='';botLink.removeAttribute('href');
+     verifyPanel.hidden=true;unlock(out.session);tell('');
+   }).catch(authFail);
+ }
+ login.addEventListener('click',startUnified);
+ verifyCode.addEventListener('click',verifyUnified);
+ otpCode.addEventListener('input',()=>{otpCode.value=otpCode.value.replace(/\D/g,'').slice(0,6);});
+ otpCode.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyUnified();}});
+ cancelVerify.addEventListener('click',()=>{
+   if(working)return;challenge='';otpCode.value='';verifyPanel.hidden=true;login.hidden=false;tell('');
+ });
  joinForm.addEventListener('submit',e=>{e.preventDefault();
    const token=String(joinInput.value||'').trim().toUpperCase();
    if(!tokenPattern.test(token)){tell('Format Token Code tidak sah.');return;}
