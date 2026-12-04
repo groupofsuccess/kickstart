@@ -1,4 +1,4 @@
-\<!doctype html>
+<!doctype html>
 <html lang="ms">
 <head>
   <base target="_top">
@@ -215,6 +215,11 @@ body{font-size:16px;line-height:1.62}
 #ksAccessGate .ks-new-member .ks-note{font-size:12px;margin-top:10px}
 #ksAccessGate [hidden]{display:none!important}
 @media(max-width:560px){#ksAccessGate{margin:5vh 12px 20px;padding:23px 19px}#ksAccessGate h1{font-size:24px}}
+
+/* Diagnostik sambungan: hanya muncul jika pemuatan API gagal. */
+#ksAccessGate #ksNetHelp{margin:13px 0 0;padding:13px;background:#f9fafb;border:1px solid #e8dfe2;border-radius:12px}
+#ksAccessGate #ksNetHelp p{font-size:12px;line-height:1.6;margin:0 0 9px}
+#ksAccessGate #ksNetHelp .ks-action{font-size:12px;padding:10px;min-height:38px;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -234,6 +239,11 @@ body{font-size:16px;line-height:1.62}
   </section>
   <button class="ks-action ks-retry" id="ksRetry" type="button" hidden>Semak Sesi Semula</button>
   <div id="ksAuthMessage" class="ks-msg" role="status" aria-live="polite" hidden></div>
+  <section id="ksNetHelp" hidden aria-label="Semakan sambungan backend">
+    <p>Sambungan backend terganggu. Semak tetapan Apps Script atau cuba rangkaian lain.</p>
+    <button id="ksNetCheck" class="ks-action ks-retry" type="button">Uji Sambungan Backend</button>
+    <p id="ksNetResult" role="status" aria-live="polite"></p>
+  </section>
   <details class="ks-new-member" id="ksJoinPanel">
     <summary>Belum menjadi ahli Vault?</summary>
     <p class="ks-note">Dapatkan Token Code daripada Team Leader, kemudian gunakan kod itu untuk memohon menyertai Vault. Setelah diluluskan, kembali ke Kick-Start dan sahkan keahlian.</p>
@@ -528,7 +538,18 @@ body{font-size:16px;line-height:1.62}
  joinButton.disabled=true; // Dibuka selepas URL pendaftaran disahkan oleh backend.
  let session='',working=false,storageReady=false;
  window.KS_APPROVED=false;window.KS_guardSession='';
- function tell(t){msg.textContent=t||'';msg.hidden=!t;}
+ function tell(t){msg.textContent=t||'';msg.hidden=!t;
+  const diagnostic=/backend|API|sambungan|menghubungi|respons|deployment|URL \/exec/i.test(String(t||''));
+  $('ksNetHelp').hidden=!diagnostic;
+  if(!diagnostic)$('ksNetResult').textContent='';
+ }
+ $('ksNetCheck').addEventListener('click',async()=>{
+  const b=$('ksNetCheck'),result=$('ksNetResult');b.disabled=true;result.textContent='Menyemak sambungan GET backend…';
+  try{const good=await window.KS_API.checkConnection();
+    result.textContent=good?'Backend boleh dihubungi (GET). Jika akses masih gagal, semak deployment POST dan izin web app.':'Backend tidak memberikan respons yang dijangka. Semak URL /exec dan deployment.';
+  }catch(_){result.textContent='Backend tidak dapat dihubungi dari pelayar ini. Cuba hotspot telefon atau rangkaian lain, kemudian semak URL /exec dan deployment.';}
+  finally{b.disabled=false;}
+ });
  function busy(b){working=!!b;retry.disabled=!!b;login.disabled=!!b;verifyCode.disabled=!!b;login.setAttribute('aria-disabled',b?'true':'false');}
  function lock(message){window.KS_APPROVED=false;window.KS_guardSession='';app.hidden=true;app.setAttribute('aria-hidden','true');gate.hidden=false;if(message)tell(message);}
  function unlock(value,initialData){session=value;window.KS_guardSession=value;window.KS_APPROVED=true;verifyPanel.hidden=true;gate.hidden=true;app.hidden=false;app.removeAttribute('aria-hidden');retry.hidden=true;
