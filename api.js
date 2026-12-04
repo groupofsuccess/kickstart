@@ -79,5 +79,5 @@
     if(!r||!r.ok)throw new Error('Konfigurasi akses tidak dapat dibaca.');
     return r;
   }
-  window.KS_API=Object.freeze({call,publicConfig,isReady:()=>VALID.test(BASE)});
+  window.KS_API=Object.freeze({call,publicConfig,checkConnection:async()=>{const r=await publicConfig();return !!(r&&r.ok);},isReady:()=>VALID.test(BASE)});
 })();
