@@ -117,3 +117,84 @@
 #ksAppRoot .ks-context{justify-content:flex-start}
 #ksAppRoot .ks-header{box-sizing:border-box}
 @media(max-width:380px){#ksAppRoot .ks-brand-text strong{font-size:18px}#ksAppRoot .ks-brand-text span{font-size:10.5px}}
+
+/* Rekod mesej sebenar dan pembelajaran bantahan pelanggan. */
+#ksAppRoot .ks-chat-meta{display:flex;gap:12px;justify-content:space-between;align-items:center;min-width:0}
+#ksAppRoot .ks-inline-edit{background:transparent;border:0;color:#9e2347;font-size:11px;font-weight:760;padding:3px 0 3px 9px;text-decoration:underline;text-underline-offset:2px}
+#ksAppRoot .ks-edited{display:block;font-size:10px;color:#7a8690;margin-top:6px}
+#ksAppRoot .ks-edit-history{min-height:88px;font-size:13px;background:white;padding:11px;border-radius:10px;margin:5px 0}
+#ksAppRoot .ks-actual-box{border:1px solid #e2e7e9;background:#fbfcfd;border-radius:14px;padding:15px;margin:18px 0 2px}
+#ksAppRoot .ks-actual-box label{font-size:14px;color:#293749;margin-bottom:5px}
+#ksAppRoot .ks-actual-box .ks-help{margin:2px 0 11px}
+#ksAppRoot .ks-actual-box textarea{min-height:104px;font-size:14px;background:#fff;margin-bottom:12px}
+@media(max-width:600px){#ksAppRoot .ks-actual-box{padding:12px}#ksAppRoot .ks-chat{max-width:96%}}
+
+#ksAppRoot .ks-work-check{margin:3px 0 15px}
+
+/* Sales Kick-Start — pembelajaran proses jualan secara visual, bukan tab tambahan. */
+#ksAppRoot .ks-example-list{display:grid;gap:20px}
+#ksAppRoot .ks-example-group{min-width:0}
+#ksAppRoot .ks-example-group-heading h3{font-size:14px;line-height:1.35;margin:0 0 3px;color:#253042}
+#ksAppRoot .ks-example-group-heading p{font-size:12px;line-height:1.45;color:#7a8594;margin:0 0 9px}
+#ksAppRoot .ks-example-group-picks{display:flex;gap:7px;flex-wrap:wrap}
+#ksAppRoot .ks-example-pick{padding:9px 11px;font-size:12px;line-height:1.3;text-align:left}
+#ksAppRoot .ks-example-type{display:inline-flex;color:#9c274e;background:#faeef3;border-radius:30px;padding:5px 10px;margin-bottom:9px;font-size:10px;font-weight:800;letter-spacing:.3px}
+#ksAppRoot .ks-example-head h2{margin:0 0 5px}
+#ksAppRoot .ks-example-head p{margin-bottom:15px}
+#ksAppRoot .ks-stage-guide{border-radius:13px;background:#fafbfc;border:1px solid #edf0f2;padding:13px 14px;margin:0 0 19px}
+#ksAppRoot .ks-stage-guide>strong{font-size:12px;color:#384457;display:block;margin-bottom:9px}
+#ksAppRoot .ks-stage-guide>p{font-size:11px;color:#84909c;margin:10px 0 0;line-height:1.55}
+#ksAppRoot .ks-stage-legend{display:flex;gap:7px;flex-wrap:wrap}
+#ksAppRoot .ks-legend-item{display:inline-flex;gap:4px;align-items:center;min-height:25px}
+#ksAppRoot .ks-legend-english{font-size:10px;color:#8a92a0;margin-right:4px}
+#ksAppRoot .ks-phase-pill{font-weight:800;font-size:10px;line-height:1.2;white-space:normal;padding:5px 8px;border-radius:6px;display:inline-flex;align-items:center;max-width:100%;color:var(--phase-fg,#475569);background:var(--phase-bg,#f1f5f9);border:1px solid var(--phase-outline,#e2e8f0)}
+#ksAppRoot .ks-phase-border{border-left:3px solid var(--phase-line,#9aa6b3)}
+#ksAppRoot .ks-stage-approach{--phase-line:#7c91c9;--phase-fg:#37569a;--phase-bg:#eff3fc;--phase-outline:#dce5fb}
+#ksAppRoot .ks-stage-rapport{--phase-line:#61a7a3;--phase-fg:#176766;--phase-bg:#e8f6f3;--phase-outline:#ceebe5}
+#ksAppRoot .ks-stage-discovery{--phase-line:#9c81bd;--phase-fg:#725393;--phase-bg:#f4eff9;--phase-outline:#e8dcf3}
+#ksAppRoot .ks-stage-presentation{--phase-line:#bb9b48;--phase-fg:#80610c;--phase-bg:#fcf7e5;--phase-outline:#f0e5be}
+#ksAppRoot .ks-stage-objection{--phase-line:#bc707d;--phase-fg:#9b3046;--phase-bg:#fcedf0;--phase-outline:#f5d5dc}
+#ksAppRoot .ks-stage-closing{--phase-line:#559b75;--phase-fg:#23744a;--phase-bg:#eaf7ee;--phase-outline:#cee9d5}
+#ksAppRoot .ks-stage-registration{--phase-line:#708ba6;--phase-fg:#47627d;--phase-bg:#edf3f8;--phase-outline:#d6e2ed}
+#ksAppRoot .ks-stage-onboarding{--phase-line:#868dba;--phase-fg:#525d95;--phase-bg:#f0f1fa;--phase-outline:#dedff1}
+#ksAppRoot .ks-stage-coaching{--phase-line:#9b83a7;--phase-fg:#73537f;--phase-bg:#f5f0f6;--phase-outline:#e9dceb}
+#ksAppRoot .ks-stage-followup{--phase-line:#a47e57;--phase-fg:#815f37;--phase-bg:#faf2e8;--phase-outline:#eddcc7}
+#ksAppRoot .ks-stage-aftersales{--phase-line:#4b9c91;--phase-fg:#237769;--phase-bg:#e7f7f4;--phase-outline:#cce9e4}
+#ksAppRoot .ks-story{gap:13px}
+#ksAppRoot .ks-story-row{padding:0 0 0 10px;max-width:min(94%,650px);border-radius:3px}
+#ksAppRoot .ks-story-row.own{padding:0 10px 0 0;border-left:0;border-right:3px solid var(--phase-line,#9aa6b3)}
+#ksAppRoot .ks-story-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+#ksAppRoot .ks-story-row.own .ks-story-meta{justify-content:flex-end}
+#ksAppRoot .ks-story-meta>span:first-child{font-size:10px;color:#7d8997;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+#ksAppRoot .ks-story-row .ks-story-bubble{background:#f4f5f7;border-radius:12px;padding:13px 15px;line-height:1.63;text-align:left;overflow-wrap:anywhere;font-size:13px}
+#ksAppRoot .ks-story-row.own .ks-story-bubble{background:#e9f5ee;border:1px solid #d5e8da}
+#ksAppRoot .ks-story-action{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center;padding:13px 15px}
+#ksAppRoot .ks-story-action b{font-size:10px}
+#ksAppRoot .ks-story-action p{flex:0 0 100%}
+#ksAppRoot .ks-story-row .ks-inline-copy{margin-top:3px;display:inline-block}
+#ksAppRoot .ks-empty-link{display:inline;background:#f8ecdb;color:#926625;border-bottom:1px dashed #bf9a60;padding:2px 4px;border-radius:4px;font-size:12px}
+#ksAppRoot .ks-links-box{background:#fafafa;border-radius:13px;border:1px solid #e5e7eb;padding:13px;margin:0 0 19px}
+#ksAppRoot .ks-links-head strong{font-size:12px;color:#354154}
+#ksAppRoot .ks-links-head p{font-size:11px;color:#7e8897;margin:4px 0 10px}
+#ksAppRoot .ks-link-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#ksAppRoot .ks-link-fields label{font-size:12px;margin:0}
+#ksAppRoot .ks-link-fields input{margin-top:5px;width:100%;min-height:42px;font-size:13px;padding:10px;border:1px solid #dce0e7;border-radius:9px;outline:0;background:#fff;color:#293749;min-width:0}
+#ksAppRoot .ks-link-fields input:focus{border-color:#a72048;box-shadow:0 0 0 3px #a720481a}
+#ksAppRoot .ks-example-finish{border-top:1px solid #eceef1;margin-top:19px;padding-top:14px}
+#ksAppRoot .ks-example-finish p{color:#687482;font-size:12px;line-height:1.6;margin:0 0 9px}
+#ksAppRoot .ks-example-finish p strong{color:#425269}
+#ksAppRoot .ks-example-finish button{margin-top:7px}
+@media(max-width:600px){
+  #ksAppRoot .ks-example-group-picks{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:0 0 10px;max-width:100%;-webkit-overflow-scrolling:touch}
+  #ksAppRoot .ks-example-group-picks .ks-example-pick{flex:0 0 auto;max-width:245px;white-space:normal;scroll-snap-align:start;text-align:left}
+  #ksAppRoot .ks-stage-legend{gap:5px}
+  #ksAppRoot .ks-legend-item{flex-wrap:wrap}
+  #ksAppRoot .ks-story-row{max-width:97%}
+  #ksAppRoot .ks-story-bubble{font-size:13px}
+  #ksAppRoot .ks-example-finish button{width:100%}
+}
+/* Keep phase metadata minimal despite earlier generic story-row direct-div rule. */
+#ksAppRoot .ks-story-row>.ks-story-meta,
+#ksAppRoot .ks-story-row.own>.ks-story-meta{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;line-height:1.35;min-height:23px}
+
+@media(max-width:600px){#ksAppRoot .ks-example-group-heading::after{content:'Leret pilihan ke sisi untuk melihat lagi';display:block;color:#9199a6;font-size:10px;margin:-4px 0 7px}}
