@@ -198,3 +198,37 @@
 #ksAppRoot .ks-story-row.own>.ks-story-meta{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;line-height:1.35;min-height:23px}
 
 @media(max-width:600px){#ksAppRoot .ks-example-group-heading::after{content:'Leret pilihan ke sisi untuk melihat lagi';display:block;color:#9199a6;font-size:10px;margin:-4px 0 7px}}
+
+/* Contoh A–Z: satu perjalanan utama, variasi bantahan dilipat di penghujung. */
+#ksAppRoot .ks-main-path-intro{margin:0;color:#5f6b7b;font-size:13px;line-height:1.7}
+#ksAppRoot .ks-example-list{display:block;margin-bottom:0}
+#ksAppRoot .ks-label-guide{margin:0 0 14px;border:1px solid #e9edf1;border-radius:12px;background:#fafbfc;padding:12px 14px}
+#ksAppRoot .ks-label-guide>summary{cursor:pointer;font-weight:700;font-size:12px;color:#49566a;list-style:revert}
+#ksAppRoot .ks-label-guide .ks-stage-legend{margin-top:12px;gap:7px}
+#ksAppRoot .ks-label-guide p{font-size:12px;color:#6d7786;margin:11px 0 0;line-height:1.5}
+#ksAppRoot .ks-story-action{background:#f8fafc;border-radius:10px;margin:12px 0;border:1px solid #e8edf1;border-left:3px solid var(--phase-line,#9aa6b3)}
+#ksAppRoot .ks-story-action strong{font-size:11px;color:#465468}
+#ksAppRoot .ks-story-action p{margin:4px 0 0;line-height:1.6;font-size:12px;color:#506174}
+#ksAppRoot .ks-placeholder{display:inline-block;background:#fff7e5;border:1px dashed #d6ac58;color:#765018;border-radius:5px;padding:0 4px;font-weight:750;font-size:11px;white-space:normal}
+#ksAppRoot .ks-alternatives{margin:26px 0 12px;border:1px solid #e5e8ee;border-radius:14px;background:#fff;overflow:hidden}
+#ksAppRoot .ks-alternatives>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:3px 14px;align-items:center;justify-content:space-between;padding:16px;color:#29394c;font-weight:800;font-size:14px;list-style:revert}
+#ksAppRoot .ks-alternatives>summary small{font-size:11px;color:#7c8795;font-weight:500}
+#ksAppRoot .ks-alternatives[open]>summary{border-bottom:1px solid #e5e8ee;background:#f9fafb}
+#ksAppRoot .ks-alt-intro{font-size:12px;color:#738091;margin:13px 16px 8px;line-height:1.55}
+#ksAppRoot .ks-alt-list{padding:2px 12px 13px;display:grid;gap:8px}
+#ksAppRoot .ks-alt-item{border:1px solid #e9edf1;border-radius:10px;overflow:hidden;background:#fff}
+#ksAppRoot .ks-alt-item>summary{cursor:pointer;padding:13px 12px;font-size:12px;font-weight:700;color:#354256;list-style:revert}
+#ksAppRoot .ks-alt-item[open]>summary{background:#f8fafc;border-bottom:1px solid #e9edf1}
+#ksAppRoot .ks-alt-subtitle{font-size:12px;line-height:1.5;color:#7b8592;margin:10px 12px}
+#ksAppRoot .ks-alt-story{padding:6px 10px 14px;gap:12px}
+#ksAppRoot .ks-alt-story .ks-story-row{max-width:100%;min-width:0}
+#ksAppRoot .ks-alt-story .ks-story-bubble{font-size:12px}
+@media(max-width:600px){
+  #ksAppRoot .ks-alternatives>summary{flex-direction:column;align-items:flex-start;gap:4px}
+  #ksAppRoot .ks-story-action{padding:12px}
+  #ksAppRoot .ks-label-guide{padding:12px}
+}
+#ksAppRoot .ks-study-card>h2{margin:4px 0 4px;font-size:19px}
+#ksAppRoot .ks-study-card>.ks-quiet{margin:0 0 18px;font-size:12px;line-height:1.55}
+#ksAppRoot .ks-study-card .ks-example-head{border-top:1px solid #eff0f3;padding-top:18px}
+#ksAppRoot .ks-study-card .ks-example-head h2{font-size:17px}
