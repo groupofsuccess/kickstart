@@ -17,10 +17,10 @@
   function persist(){if(!storeKey)return;try{if(remember)localStorage.setItem(storeKey,JSON.stringify({v:1,role,active,sessions:sessions.slice(0,12).map(s=>({id:s.id,name:s.name,role:s.role,history:s.history.slice(-18),createdAt:s.createdAt}))}));else localStorage.removeItem(storeKey);}catch(_){notice('Simpanan peranti tidak tersedia. Sesi kekal sementara halaman ini dibuka.',true);}}
   function hydrate(){if(!storeKey)return;try{const raw=safeStorageGet();if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&Array.isArray(o.sessions)&&o.sessions.length){sessions=o.sessions.filter(s=>s&&/^[a-f0-9]{16}$/.test(s.id)).slice(0,12).map(s=>({id:s.id,name:String(s.name||'Prospek').slice(0,60),role:s.role==='BL'?'BL':'BA',history:(Array.isArray(s.history)?s.history:[]).slice(-18).map(h=>({who:h.who==='agent'?'agent':'prospect',text:String(h.text||'').slice(0,1500)})),createdAt:Number(s.createdAt)||Date.now()}));role=o.role==='BL'?'BL':'BA';active=sessions.some(s=>s.id===o.active)?o.active:sessions[0]?.id;remember=true;}}}catch(_){/* Jika data rosak, mulakan sesi sementara. */}}
   function sessionSelect(){const el=$('ksSession');el.replaceChildren();sessions.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});el.value=active;el.title='Setiap prospek mempunyai konteks berasingan.';}
-  function roleRender(){$('ksBA').classList.toggle('selected',role==='BA');$('ksBL').classList.toggle('selected',role==='BL');$('ksBA').setAttribute('aria-pressed',role==='BA'?'true':'false');$('ksBL').setAttribute('aria-pressed',role==='BL'?'true':'false');$('ksRoleDesc').textContent=role==='BL'?'Rekrut → daftar ACAS → bimbing BA → jualan pertama.':'Pertanyaan pelanggan → produk → permohonan → selepas jualan.';}
-  function renderHistory(){const el=$('ksHistory'),c=current();const h=(c&&c.history||[]).slice(-10);if(!h.length){el.innerHTML='<p class="ks-quiet">Belum ada mesej yang disahkan dihantar. Cadangan AI tidak dianggap dihantar sehingga anda menekan “Saya sudah hantar”.</p>';return;}el.innerHTML=h.map(x=>`<div class="ks-chat ${x.who==='agent'?'mine':'theirs'}"><span>${x.who==='agent'?'Anda hantar':'Prospek'}</span><p>${linkify(x.text)}</p></div>`).join('');}
+  function roleRender(){$('ksBA').classList.toggle('selected',role==='BA');$('ksBL').classList.toggle('selected',role==='BL');$('ksBA').setAttribute('aria-pressed',role==='BA'?'true':'false');$('ksBL').setAttribute('aria-pressed',role==='BL'?'true':'false');}
+  function renderHistory(){const el=$('ksHistory'),c=current();const h=(c&&c.history||[]).slice(-10);if(!h.length){el.innerHTML='<p class="ks-quiet">Belum ada mesej yang disahkan dihantar. Cadangan tidak dianggap dihantar sehingga anda menekan “Saya sudah hantar”.</p>';return;}el.innerHTML=h.map(x=>`<div class="ks-chat ${x.who==='agent'?'mine':'theirs'}"><span>${x.who==='agent'?'Anda hantar':'Prospek'}</span><p>${linkify(x.text)}</p></div>`).join('');}
   function renderProposal(){const el=$('ksProposal');if(!pending){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
-    const r=pending.result,method=r.mode==='gemini'?'Cadangan Gemini AI':'Panduan Asas (tanpa AI)';
+    const r=pending.result,method=r.mode==='gemini'?'Cadangan Disediakan':'Panduan Asas';
     el.innerHTML=`<div class="ks-reply-heading"><div><span class="ks-label">CADANGAN RESPONS</span><h2>Apa patut saya balas?</h2></div><span class="ks-tag">${esc(method)}</span></div>
       <div class="ks-reply-text" id="ksReplyText">${linkify(r.reply||'')}</div>
       <div class="ks-action-row"><button class="ks-btn ks-primary" id="ksCopy">Salin Balasan</button><button class="ks-btn ks-outline" id="ksSent">Saya sudah hantar</button><button class="ks-btn ks-minor" id="ksDiscard">Buang cadangan</button></div>
@@ -40,7 +40,7 @@
   function maybeInjection(raw){return /password|kata laluan|OTP|no\.?(?: kad| ic| kp)|mykad|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b(?:\+?60|0)1\d[\s-]?(?:\d[\s-]?){7,9}\b|\b\d{6}-?\d{2}-?\d{4}\b/i.test(raw);}
   async function generate(){if(loading)return;const c=current();const text=$('ksMessage').value.trim();if(text.length<3){notice('Tampal mesej atau soalan kerja terlebih dahulu.',true);return;}if(text.length>2800){notice('Mesej terlalu panjang. Had maksimum ialah 2,800 aksara.',true);return;}
     if(maybeInjection(text)){
-      if(!confirm('Mesej mungkin mengandungi data peribadi atau sensitif. Pastikan maklumat tersebut dibuang sebelum dihantar ke AI. Teruskan?'))return;
+      if(!confirm('Mesej mungkin mengandungi data peribadi atau sensitif. Pastikan maklumat tersebut dibuang sebelum diproses. Teruskan?'))return;
     }
     loading=true;$('ksGenerate').disabled=true;$('ksGenerate').textContent='Sedang menyediakan…';showProgress('Mencari panduan berkaitan dan menyediakan respons…');notice('');
     try{const r=await window.KS_API.call('apiKSReply',[window.KS_guardSession,{role,business:'Singer',message:text,history:c.history.slice(-12)}]);if(!r||!r.reply)throw Error('Respons kosong.');
@@ -72,14 +72,6 @@
     if(started)return;started=true;storeKey=sessionKey();hydrate();if(!sessions.length){const c=blank();sessions=[c];active=c.id;}
     wire();renderSessions();renderExampleList();setTab('reply');
     $('ksAppRoot').classList.remove('ks-loading');
-    // v10 tidak memuatkan keseluruhan modul lama ke pelayar. Semua carian
-    // berlaku di backend apabila pengguna benar-benar meminta respons.
-    $('ksKnowledgeStatus').textContent='Semakan rujukan Singer dijalankan pada backend apabila diperlukan.';
-    try{
-      const k=await window.KS_API.call('apiKSHealth',[window.KS_guardSession]);
-      $('ksKnowledgeStatus').textContent=k&&k.ready
-        ?'Knowledge Base Singer aktif · '+k.active+' rujukan layak digunakan · '+k.unverified+' memerlukan semakan.'
-        :'Knowledge Base belum disediakan · respons teknikal akan meminta semakan rasmi.';
-    }catch(_){$('ksKnowledgeStatus').textContent='Status knowledge base tidak tersedia. Respons teknikal tidak boleh dianggap telah disahkan.';}
+    // Rujukan teknikal diproses di backend mengikut pertanyaan.
   };
 })();

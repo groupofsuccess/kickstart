@@ -3,10 +3,12 @@
 #ksAppRoot{min-height:100vh;display:block;color:#202735;background:#f6f7f9;line-height:1.55}
 #ksAppRoot .ks-main{width:min(100% - 32px,940px);margin:0 auto;padding:22px 0 58px}
 #ksAppRoot .ks-header{background:#fff;border-bottom:1px solid #e8e9ef;min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(16px,calc((100vw - 940px)/2))}
-#ksAppRoot .ks-brand{display:flex;gap:12px;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.45px}
-#ksAppRoot .ks-logo{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;color:#fff;background:#a72048;font-size:22px;font-weight:900}
-#ksAppRoot .ks-brand span{display:block;font-size:10px;letter-spacing:1px;font-weight:600;color:#7c8492}
-#ksAppRoot .ks-header-meta{color:#79818d;font-size:12px;text-align:right}
+#ksAppRoot .ks-brand{display:flex;gap:12px;align-items:center;min-width:0;flex:1}
+#ksAppRoot .ks-logo{width:46px;height:46px;flex:0 0 46px;display:block;object-fit:contain;border-radius:12px;box-shadow:0 3px 11px #5b11271c}
+#ksAppRoot .ks-brand-text{min-width:0}
+#ksAppRoot .ks-brand-text strong{display:block;color:#202735;font-size:21px;font-weight:800;letter-spacing:-.55px;line-height:1.22}
+#ksAppRoot .ks-brand-text span{display:block;color:#747e8c;font-size:11px;font-weight:500;letter-spacing:0;line-height:1.35;margin-top:3px}
+#ksAppRoot .ks-header-meta{color:#687483;font-size:12px;text-align:right;font-weight:600;white-space:nowrap}
 #ksAppRoot .ks-intro{padding:24px 0 15px}
 #ksAppRoot .ks-intro h1{margin:2px 0 8px;font-size:clamp(24px,4.5vw,32px);font-weight:800;letter-spacing:-.7px;line-height:1.25}
 #ksAppRoot .ks-intro p{margin:0;color:#6a7482;font-size:15px}
@@ -48,7 +50,7 @@
 #ksAppRoot .ks-small{font-size:12px;color:#84909e}
 #ksAppRoot .ks-flex{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 #ksAppRoot .ks-session-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
-#ksAppRoot select{border:1px solid #dfe3ea;background:#fafbfd;padding:11px 12px;border-radius:10px;color:#354254;font-weight:700;max-width:100%;min-width:140px;flex:1;min-height:42px}
+#ksAppRoot select{border:1px solid #dfe3ea;background-color:#fafbfd;padding:11px 46px 11px 14px;border-radius:10px;color:#354254;font-weight:700;max-width:100%;min-width:0;flex:1;min-height:42px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236A7280' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 17px center;background-size:16px;white-space:nowrap;text-overflow:ellipsis}
 #ksAppRoot .ks-check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#596676;margin:13px 0 2px;cursor:pointer}
 #ksAppRoot .ks-check input{width:16px;height:16px;accent-color:#a72048}
 #ksAppRoot .ks-privacy-toggle{font-size:12px;color:#6d7786;background:transparent;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
@@ -83,9 +85,12 @@
 #ksAppRoot .ks-divider{height:1px;background:#ecedf1;margin:20px 0}
 @media(max-width:600px){
   #ksAppRoot .ks-main{width:calc(100% - 24px);padding:16px 0 38px}
-  #ksAppRoot .ks-header{padding:12px 15px}
-  #ksAppRoot .ks-brand{font-size:18px}
-  #ksAppRoot .ks-header-meta{font-size:10px}
+  #ksAppRoot .ks-header{padding:14px 15px;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  #ksAppRoot .ks-brand{flex:0 0 100%;gap:11px}
+  #ksAppRoot .ks-logo{width:45px;height:45px;flex-basis:45px}
+  #ksAppRoot .ks-brand-text strong{font-size:19px}
+  #ksAppRoot .ks-brand-text span{font-size:11px}
+  #ksAppRoot .ks-header-meta{font-size:11px;text-align:left;margin-left:56px;line-height:1.15}
   #ksAppRoot .ks-intro{padding:19px 4px 14px}
   #ksAppRoot .ks-intro h1{font-size:26px}
   #ksAppRoot .ks-context{display:block}
@@ -107,3 +112,8 @@
 #ksAppRoot .ks-kb-small{display:inline-block;color:#707c8c;font-size:11px;margin-top:6px}
 #ksAppRoot .ks-story-action{overflow-wrap:anywhere}
 @media(max-width:600px){#ksAppRoot .ks-example-pick{flex:1 1 100%;text-align:left}#ksAppRoot .ks-example-status{font-size:11px}}
+
+/* Brand/header refinement — no effects on RG Access Guard. */
+#ksAppRoot .ks-context{justify-content:flex-start}
+#ksAppRoot .ks-header{box-sizing:border-box}
+@media(max-width:380px){#ksAppRoot .ks-brand-text strong{font-size:18px}#ksAppRoot .ks-brand-text span{font-size:10.5px}}
