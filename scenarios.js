@@ -1,5 +1,7 @@
-/* Sales Kick-Start: dua perjalanan utama yang bersambung; situasi alternatif disimpan sebagai contoh boleh kembang.
- * Tiada harga atau prosedur tidak disahkan; penanda kurungan siku diisi di luar portal.
+/* Sales Kick-Start — Ammar Conversation Architecture (ACA-1).
+ * Dialog berdasarkan prinsip yang diluluskan: respons khusus, natural dan kronologi bersambung.
+ * Bukan transkrip pelanggan sebenar atau SOP rasmi mana-mana perniagaan.
+ * Semua pautan/harga teknikal kekal penanda [..], bukan nilai rekaan.
  */
 window.KS_EXAMPLES = [
   {
@@ -23,9 +25,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Waalaikumussalam, Puan. 😊 Ada pilihan mengikut model dan pelan yang ditawarkan sekarang. Puan nak pasang untuk bilik tidur atau ruang tamu?",
+        "text": "Waalaikumussalam, puan! 😊 Ada beberapa pilihan bayaran bulanan, bergantung pada model.\n\nPuan nak pasang dekat bilik tidur atau ruang tamu ya? Nanti saya bantu tengok yang sesuai.",
         "stage": "rapport",
-        "note": "Sambut pertanyaan dan mulakan dengan satu soalan yang relevan."
+        "note": "Sambut pertanyaan seperti perbualan sebenar, kemudian tanya perkara yang membantu memilih produk."
       },
       {
         "who": "prospect",
@@ -34,7 +36,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Faham, puan. Kalau untuk bilik anak, kita cari pilihan yang selesa dan sesuai dengan ruang. Boleh saya tahu anggaran saiz bilik dan sama ada bilik itu kena matahari petang?",
+        "text": "Oh, untuk bilik anak ya. Kita tengok dulu ruangnya supaya tak tersalah pilih kapasiti.\n\nBilik tu lebih kurang berapa kaki, puan? Ada kena panas matahari petang tak?",
         "stage": "discovery"
       },
       {
@@ -44,7 +46,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Terima kasih, puan. Ini contoh rupa model yang kita boleh pertimbangkan: [GAMBAR]. Saya sertakan juga penerangan ringkas: [VIDEO]. Untuk ciri produk, puan lebih utamakan penjimatan elektrik atau fungsi tambahan?",
+        "text": "Ada, puan. Saya kongsikan gambar model untuk puan tengok dulu: [GAMBAR]. Kalau nak tengok cara penggunaan, ini videonya: [VIDEO].\n\nUntuk bilik anak, puan lebih utamakan jimat elektrik atau fungsi lain?",
         "stage": "presentation",
         "note": "Hantar media sebenar yang dibenarkan syarikat; jangan mendakwa spesifikasi tanpa semakan."
       },
@@ -55,7 +57,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Boleh, puan. Ini katalog rasmi yang sedang digunakan: [LINK CATALOGUE]. Saya boleh bantu tapis pilihan supaya puan tak perlu semak terlalu banyak model. Puan selesa dengan bajet bulanan sekitar berapa?",
+        "text": "Boleh sangat, puan. Ini katalog yang boleh puan tengok: [LINK CATALOGUE].\n\nKalau puan okay, saya boleh bantu pilihkan beberapa model sahaja supaya tak pening nak banding banyak-banyak. Puan selesa dengan bajet bulanan sekitar berapa?",
         "stage": "discovery"
       },
       {
@@ -65,9 +67,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Untuk [MODEL PILIHAN], bayaran bulanan ialah [HARGA BULANAN] selama [TEMPOH KONTRAK], dengan jumlah komitmen [JUMLAH KESELURUHAN], tertakluk pada pelan yang disahkan. Saya tak mahu puan tengok ansuran semata-mata. Puan lebih risau tentang bayaran setiap bulan atau tempoh kontraknya?",
+        "text": "Untuk [MODEL PILIHAN], bayaran bulanannya [HARGA BULANAN] selama [TEMPOH KONTRAK]. Jumlah keseluruhan pula [JUMLAH KESELURUHAN], mengikut pelan yang sudah disahkan.\n\nCuma saya nak jelaskan juga, puan. Selain ansuran, kita kena tengok tempoh kontrak dan jumlah keseluruhan supaya puan boleh buat pertimbangan dengan lebih jelas.\n\nPuan lebih utamakan bayaran bulanan yang rendah atau tempoh yang lebih pendek?",
         "stage": "presentation",
-        "note": "Isi semua butiran mengikut dokumen syarikat terkini sebelum menghantar. Jangan sembunyikan jumlah keseluruhan."
+        "note": "Jawab komitmen dengan telus. Beri pelanggan ruang menilai, bukan mengarah cara mereka berfikir."
       },
       {
         "who": "prospect",
@@ -76,9 +78,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Itu soalan yang penting. Saya perlu semak syarat penamatan awal untuk pelan ini dahulu supaya tak tersalah beritahu. Adakah puan mahu saya kongsikan syarat bertulis sebelum puan buat keputusan?",
+        "text": "Betul puan, tempoh kontrak memang antara perkara yang kena pertimbangkan sebelum ambil mana-mana pelan.\n\nKalau nak tamatkan lebih awal, saya kena semak dulu syarat rasminya supaya tak tersalah bagi maklumat.\n\nBoleh saya kongsikan terma berkaitan untuk puan tengok dulu?",
         "stage": "objection",
-        "note": "Bantahan kontrak tidak diselesaikan dengan meyakinkan pelanggan tanpa fakta."
+        "note": "Akui kebimbangan khusus tentang kontrak; jangan guna pujian generik atau meneka penalti."
       },
       {
         "who": "prospect",
@@ -87,7 +89,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Baik, saya akan kongsikan syarat rasmi yang berkaitan: [DOKUMEN TERMA]. Untuk pemasangan, saya perlu semak apa yang termasuk dalam pakej dan caj tambahan jika diperlukan. Rumah puan sudah ada tempat pemasangan dan punca elektrik yang sesuai?",
+        "text": "Boleh, puan. Ini dokumen terma untuk puan semak: [DOKUMEN TERMA].\n\nTentang pemasangan pula, saya kena semak apa yang termasuk dan sama ada ada caj tambahan ikut keadaan rumah. Tempat pemasangan dengan punca elektrik tu dah tersedia ke, puan?",
         "stage": "objection"
       },
       {
@@ -97,9 +99,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Sudah tentu, puan. Keputusan begini elok dibincangkan bersama. Saya boleh susunkan model, jumlah bayaran dan syarat dalam satu ringkasan supaya mudah puan berdua nilai. Ada perkara khusus yang suami puan mungkin mahu tahu?",
+        "text": "Ya, elok bincang dengan suami dulu, puan. Ini komitmen bulanan, jadi memang kena jelas untuk kedua-dua pihak.\n\nSaya boleh ringkaskan model, kos keseluruhan dan syaratnya supaya senang puan berdua semak. Biasanya suami puan paling nak tahu bahagian mana?",
         "stage": "objection",
-        "note": "Hormati keputusan bersama; jangan cuba memintas persetujuan pasangan."
+        "note": "Bantu pelanggan berbincang dengan pasangan. Jangan memintas keputusan bersama."
       },
       {
         "who": "prospect",
@@ -108,7 +110,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Baik. Saya akan semak tempoh waranti, skop perlindungan dan cara membuat aduan bagi model yang puan pilih. Kalau semua maklumat itu jelas, puan mahu saya hantar ringkasannya di sini?",
+        "text": "Oh, kalau begitu saya semak sekali tempoh waranti, apa yang dilindungi dan cara nak dapatkan bantuan kalau ada masalah.\n\nBila semuanya dah disahkan, saya hantar satu ringkasan untuk puan dan suami tengok, boleh?",
         "stage": "presentation"
       },
       {
@@ -118,7 +120,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Baik, puan. Saya hantar ringkasan serta dokumen rasmi dahulu: [DOKUMEN TERMA]. Puan boleh semak dengan tenang. Sesuai kalau saya bertanya khabar sekali lagi selepas puan berbincang?",
+        "text": "Baik, puan. Saya kongsikan ringkasan dengan dokumen berkaitan di sini: [DOKUMEN TERMA].\n\nPuan baca dan bincang dulu dengan tenang. Kalau sesuai, saya mesej semula esok petang untuk tengok kalau ada apa-apa soalan yang belum jelas. Okay ya?",
         "stage": "followup",
         "note": "Minta izin sebelum menjadualkan susulan."
       },
@@ -134,7 +136,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Assalamualaikum, puan. Saya ikut masa yang puan cadangkan semalam. Selepas puan dan suami semak ringkasan itu, ada soalan yang saya boleh bantu jelaskan?",
+        "text": "Assalamualaikum, puan. 😊 Saya sambung macam yang kita setuju semalam.\n\nPuan dan suami dah sempat tengok ringkasan tu? Kalau ada bahagian yang masih mengelirukan, saya boleh bantu jelaskan.",
         "stage": "followup"
       },
       {
@@ -144,7 +146,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Terima kasih, puan. Sebelum memohon, kita semak sekali lagi model, bayaran, tempoh dan syarat utama. Jika puan sudah setuju, permohonan dibuat melalui saluran rasmi dan maklumat peribadi hanya diberi di sana. Puan mahu saya kongsikan pautan permohonan?",
+        "text": "Alhamdulillah, baik puan. Sebelum kita teruskan, saya nak pastikan model, kos keseluruhan, tempoh dan syarat utama semuanya jelas seperti yang puan dah semak.\n\nKalau puan setuju, kita boleh buat permohonan melalui saluran rasmi. Nak saya kongsikan pautannya?",
         "stage": "closing"
       },
       {
@@ -154,7 +156,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Ini saluran permohonan rasmi: [LINK PERMOHONAN]. Puan boleh ikuti arahan di situ. Jangan hantarkan kata laluan atau kod pengesahan kepada saya. Jika ada langkah yang kurang jelas, boleh puan maklumkan bahagian mana?",
+        "text": "Baik, puan. Ini pautan permohonan rasmi: [LINK PERMOHONAN]. Puan boleh ikut langkah dalam portal tu.\n\nUntuk keselamatan, kata laluan dan kod pengesahan simpan sendiri ya. Kalau ada langkah yang puan kurang jelas, beritahu saya bahagian mana, nanti saya bantu tunjukkan.",
         "stage": "registration"
       },
       {
@@ -164,7 +166,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Terima kasih maklumkan, puan. Status “sedang diproses” belum bermaksud diluluskan. Saya akan bantu puan semak melalui saluran rasmi. Ada apa-apa permintaan tambahan yang tertera pada sistem?",
+        "text": "Okay puan, status “sedang diproses” bermaksud permohonan masih dalam semakan, belum lagi diluluskan.\n\nSetakat ni ada keluar arahan atau dokumen tambahan dekat portal tak? Kalau ada, kita tengok apa yang perlu dibuat.",
         "stage": "followup"
       },
       {
@@ -179,7 +181,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Puan, saya sudah semak status melalui saluran rasmi dan permohonan puan diluluskan. Selepas ini ada urusan perjanjian serta pemasangan mengikut arahan syarikat. Adakah pihak yang mengurus jadual sudah menghubungi puan?",
+        "text": "Puan, saya dah semak status melalui saluran rasmi. Alhamdulillah, permohonan puan diluluskan. 😊\n\nSelepas ni ada urusan perjanjian dan pemasangan mengikut proses syarikat. Pihak yang urus jadual dah hubungi puan ke?",
         "stage": "aftersales"
       },
       {
@@ -189,7 +191,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Baik, puan. Simpan pengesahan jadual itu untuk rujukan. Jika ada perubahan, puan boleh hubungi saluran rasmi yang diberikan. Ada apa-apa perkara tentang lokasi pemasangan yang masih perlu puan semak?",
+        "text": "Bagus, puan. Simpan mesej pengesahan jadual tu ya. Kalau ada perubahan nanti, boleh rujuk terus saluran yang diberikan.\n\nSebelum hari Jumaat, ada apa-apa lagi tentang lokasi pemasangan yang puan nak semak?",
         "stage": "aftersales"
       },
       {
@@ -199,8 +201,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, lega dengar begitu, puan. 😊 Terima kasih kerana memberi kepercayaan. Untuk penggunaan atau servis selepas ini, rujuk maklumat waranti rasmi yang disertakan. Ada apa-apa fungsi yang puan mahu saya bantu terangkan?",
-        "stage": "aftersales"
+        "text": "Alhamdulillah, seronok dengar macam tu puan! 😊 Yang penting anak dah dapat tidur dengan lebih selesa.\n\nTerima kasih juga sebab percayakan saya untuk bantu urusan ni. Kalau ada apa-apa nanti, puan boleh mesej saya ya.",
+        "stage": "aftersales",
+        "note": "Pelanggan sedang berkongsi rasa lega. Raikan dan tutup dengan baik; tak perlu cipta soalan baharu."
       },
       {
         "who": "prospect",
@@ -209,7 +212,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Sama-sama, puan. Semoga bermanfaat untuk seisi rumah. Jika ada masalah kemudian hari, saya sedia bantu tunjukkan saluran sokongan yang betul. 😊",
+        "text": "Sama-sama, puan. Semoga penghawa dingin tu banyak membantu seisi rumah. 😊 Kalau perlukan bantuan tentang servis atau waranti nanti, boleh hubungi saya. Saya bantu rujuk saluran yang betul.",
         "stage": "aftersales"
       },
       {
@@ -240,8 +243,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Waalaikumussalam, Amir. 😊 Boleh kita bincangkan peluang ini dan syarat penyertaan yang sebenar. Amir sedang cari kerja sambilan atau mahu mempertimbangkan bidang jualan secara lebih serius?",
-        "stage": "rapport"
+        "text": "Waalaikumussalam, Amir! 😊 Boleh sangat.\n\nCuma sebelum saya explain lebih jauh, Amir sekarang tengah cari pendapatan tambahan atau memang nak cuba bina kerjaya dalam bidang sales?",
+        "stage": "rapport",
+        "note": "Kenali tujuan calon sebelum menerangkan peluang. Jangan terus menjual atau memaksa pendaftaran."
       },
       {
         "who": "prospect",
@@ -250,7 +254,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Faham. Kalau masih bekerja, kita perlu cari cara yang realistik mengikut masa Amir. Boleh saya tahu perkara yang paling merisaukan Amir—masa, belajar produk atau bercakap dengan pelanggan?",
+        "text": "Oh, sambilan dulu ya. Kalau Amir kerja siang, kita kena tengok apa yang realistik dengan masa Amir.\n\nAntara belajar produk, cari masa dan bercakap dengan pelanggan, yang mana Amir rasa paling mencabar?",
         "stage": "discovery"
       },
       {
@@ -260,7 +264,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Itu kebimbangan yang biasa bagi orang yang baru bermula. Amir tak perlu hafal semua jawapan; kita belajar mencari maklumat yang tepat dan bertanya bila tak pasti. Amir lebih selesa bermula dengan WhatsApp atau berjumpa orang secara terus?",
+        "text": "Normal kalau mula-mula rasa macam tu, Amir. Kita semua pernah ada perkara yang tak tahu nak jawab. Tak perlu hafal semuanya; yang penting tahu semak maklumat yang betul.\n\nAmir rasa lebih selesa mula berurusan melalui WhatsApp dulu atau jumpa orang secara bersemuka?",
         "stage": "objection"
       },
       {
@@ -270,7 +274,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Tugas asas ejen ialah membantu pelanggan memahami produk dan mengurus pertanyaan hingga proses jualan mengikut syarat syarikat. Pendapatan bergantung pada transaksi yang layak, bukan gaji yang dijamin. Ini penerangan rasmi: [LINK PENERANGAN]. Amir nak faham tugas harian dahulu atau cara pengiraan komisen?",
+        "text": "Okay, kalau melalui WhatsApp, kerja kita banyak kepada memperkenalkan produk, menjawab pertanyaan dan bantu pelanggan faham proses pembelian. Pendapatan pula ikut jualan yang layak, bukan gaji tetap yang dijamin.\n\nSaya kongsikan penerangan rasmi di sini: [LINK PENERANGAN]. Amir nak saya cerita tugas harian dulu atau cara komisen dikira?",
         "stage": "presentation"
       },
       {
@@ -280,17 +284,18 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Secara ringkas, ejen belajar satu kategori produk, memperkenalkannya secara beretika dan membantu prospek yang bertanya. Kita juga buat susulan apabila pelanggan bersetuju. Jika Amir mahu mencuba, nak saya terangkan syarat penyertaan dan proses pendaftaran rasmi?",
-        "stage": "closing"
+        "text": "Okay Amir. Sebenarnya kerja ni lebih kepada memperkenalkan produk, melayan pertanyaan pelanggan dan membantu mereka sepanjang proses pembelian.\n\nContohnya, bila ada orang berminat, kita bantu dia faham produk, harga, komitmen dan proses permohonan. Kalau dia belum bersedia, kita buat follow-up bila sesuai.\n\nCuma Amir tak perlu risau kalau belum ada pengalaman. Kita boleh mula dengan satu produk dulu, kemudian belajar daripada pertanyaan pelanggan.\n\nSetakat penerangan ni, Amir rasa bahagian mana yang paling mencabar untuk Amir?",
+        "stage": "closing",
+        "note": "Calon minta gambaran kerja harian; jawab dengan contoh sebelum bertanya perkara yang membantunya menilai kesesuaian."
       },
       {
         "who": "prospect",
-        "text": "Boleh. Saya nak cuba mohon.",
+        "text": "Part bercakap dengan pelanggan tu paling risau, tapi kalau ada bimbingan saya nak cuba daftar.",
         "stage": "closing"
       },
       {
         "who": "agent",
-        "text": "Baik. Kita semak kelayakan terlebih dahulu. Proses pendaftaran dibuat melalui saluran rasmi syarikat, bukan dengan menghantar dokumen sensitif kepada saya dalam chat. Amir sudah mempunyai e-mel aktif untuk urusan ini?",
+        "text": "Boleh Amir. Kita semak syarat penyertaan dulu, kemudian permohonan dibuat sendiri melalui portal rasmi syarikat. Dokumen sensitif tak perlu hantar kepada saya dalam WhatsApp.\n\nAmir ada e-mel aktif untuk urusan pendaftaran?",
         "stage": "registration"
       },
       {
@@ -300,7 +305,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Bagus. Ini pautan permohonan rasmi: [LINK PENDAFTARAN]. Ikuti arahan pengesahan yang dihantar kepada Amir. Jangan kongsi kata laluan atau kod pengesahan dengan sesiapa. Boleh maklumkan selepas permohonan dihantar?",
+        "text": "Okay, ini pautan pendaftaran rasmi: [LINK PENDAFTARAN]. Amir ikut arahan yang dihantar ke e-mel sendiri ya. Kata laluan dengan kod pengesahan jangan kongsi dengan sesiapa.\n\nDah selesai isi nanti, update saya supaya kita boleh semak langkah seterusnya.",
         "stage": "registration"
       },
       {
@@ -310,7 +315,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Belum semestinya, Amir. Permohonan yang dihantar perlu melalui semakan dan keputusan rasmi. Kita tunggu pengesahan dahulu. Dalam portal itu, status yang Amir nampak sekarang apa?",
+        "text": "Belum lagi, Amir. Hantar borang tak semestinya bermaksud dah diluluskan. Kita kena tunggu keputusan rasmi dulu.\n\nSekarang dekat portal tu tertera status apa?",
         "stage": "registration"
       },
       {
@@ -320,7 +325,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Kalau masih diproses, itu belum bermaksud akses patut tersedia. Semak e-mel rasmi jika ada tindakan tambahan. Jika status sudah diluluskan tetapi ID belum diterima, kita hubungi saluran bantuan syarikat. Boleh Amir beritahu kalau status berubah nanti?",
+        "text": "Oh, kalau masih “sedang diproses”, memang kita belum boleh anggap ID atau akses sudah tersedia.\n\nAmir semak juga e-mel, mana tahu ada arahan tambahan. Bila status berubah nanti, beritahu saya ya. Kalau dah lulus tapi ID masih tak masuk, kita semak dengan saluran bantuan rasmi.",
         "stage": "followup"
       },
       {
@@ -330,8 +335,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, Amir. Status permohonan sudah diluluskan. Selamat datang ke pasukan! 😊 Langkah pertama kita pastikan akses sistem berfungsi. Amir dah boleh log masuk ke portal ejen?",
-        "stage": "onboarding"
+        "text": "Alhamdulillah, Amir! Tahniah, dah rasmi jadi sebahagian daripada team kita. 🎉\n\nOkay, lepas ni kita mula satu-satu. Tak perlu fikir nak kena pandai semua benda terus.\n\nFirst sekali, Amir dah boleh login portal ejen ke belum? Kalau dah, kita boleh teruskan dengan langkah pertama.",
+        "stage": "onboarding",
+        "note": "Raikan kelulusan secara ikhlas dan yakinkan ejen baharu, kemudian bantu dengan satu langkah jelas."
       },
       {
         "who": "prospect",
@@ -340,7 +346,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Kita semak dahulu sesi orientasi atau pengenalan yang memang disediakan oleh syarikat. Ada perniagaan yang menetapkan sesi tertentu, ada yang berbeza prosesnya. Saya juga akan bantu Amir pilih satu produk untuk mula belajar. Amir lebih selesa hadir sesi penerangan atau mulakan dengan panduan ringkas dahulu?",
+        "text": "Bagus, akses dah okay. Tentang sesi pengenalan tu, kita ikut apa yang memang disediakan atau diwajibkan oleh syarikat; setiap bisnes mungkin berbeza.\n\nSambil tu, kita boleh mula belajar satu produk dulu. Amir nak saya bantu pilih produk atau semak jadual sesi penerangan dahulu?",
         "stage": "onboarding"
       },
       {
@@ -350,7 +356,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Tak mengapa, Amir. Aktiviti memperkenalkan diri boleh dibuat mengikut keselesaan dan panduan syarikat; ia tak semestinya perlu dibuat dengan cara yang sama untuk semua orang. Amir mahu mula dengan mesej kepada beberapa kenalan yang memang selesa berbual, atau sediakan posting ringkas dahulu?",
+        "text": "Tak apa Amir, bukan semua orang terus selesa buat posting terbuka. Tak perlu paksa diri ikut cara orang lain.\n\nKalau nak mula perlahan-lahan, kita boleh mesej beberapa kenalan yang memang selesa berbual. Amir okay cuba cara tu dulu?",
         "stage": "coaching"
       },
       {
@@ -360,7 +366,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Setuju. Kita pilih satu produk yang Amir sendiri boleh jelaskan kegunaannya, kemudian semak harga, syarat dan bahan rasmi. Daripada produk yang ada, kategori mana Amir paling kenal?",
+        "text": "Okay, satu produk dulu. Kita tengok yang Amir dah biasa guna, kemudian semak harga, syarat dan bahan rasmi supaya tak tersalah explain.\n\nAntara produk yang ada, mana satu Amir paling kenal?",
         "stage": "coaching"
       },
       {
@@ -370,7 +376,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Baik. Sebelum kongsi, semak bahan itu masih diluluskan dan tidak mengandungi promosi tamat tempoh. Amir boleh mulakan dengan penerangan ringkas bersama [GAMBAR] atau [VIDEO]. Mahu saya bantu susun satu mesej pengenalan yang santai?",
+        "text": "Bagus, mula dengan sesuatu yang Amir sendiri faham. Cuma pastikan gambar daripada team tu masih sah, termasuk harga atau promosi kalau ada.\n\nKita boleh guna [GAMBAR] atau [VIDEO] sebagai pengenalan. Amir nak saya bantu susun ayat WhatsApp yang ringkas?",
         "stage": "presentation"
       },
       {
@@ -380,7 +386,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Bagus, Amir. Jawab soalan harga dengan angka semasa yang disahkan, bersama tempoh dan jumlah komitmen. Kemudian tanya penggunaan pelanggan supaya cadangan lebih tepat. Untuk ruang apa kawan Amir nak guna penghawa dingin itu?",
+        "text": "Haa, dah ada orang bertanya! 😊 Bila kawan Amir tanya harga, jawab terus berdasarkan pelan yang disahkan, sekali dengan tempoh dan jumlah keseluruhan. Lepas tu barulah kita faham keperluan dia.\n\nKawan Amir nak pasang aircond tu untuk ruang apa?",
         "stage": "discovery"
       },
       {
@@ -390,8 +396,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Bantahan itu memang perlu dijawab secara telus. Jangan kecilkan tempoh atau sekadar sebut ansuran rendah. Kita semak syarat penamatan dan jumlah keseluruhan dahulu. Adakah Amir sudah mempunyai dokumen rasmi untuk pelan yang dia tanya?",
-        "stage": "objection"
+        "text": "Okay, sekarang kita dah jumpa bantahan yang sebenar: bukan dia tak suka produk, tapi dia risau tempoh kontrak.\n\nJangan cuba kecilkan kerisauan tu. Kita semak terma penamatan awal dan komitmen penuh. Amir ada dokumen rasmi untuk pelan yang dia tanya?",
+        "stage": "objection",
+        "note": "Kenal pasti punca bantahan yang spesifik. Tujuannya membantu ejen faham, bukan memberi skrip pujuk kosong."
       },
       {
         "who": "prospect",
@@ -400,7 +407,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Bagus sebab Amir beri maklumat yang lengkap. Hormati masa dia berbincang. Boleh Amir tanya sama ada dia perlukan perbandingan ringkas untuk dibawa berbincang, dan bila sesuai untuk dihubungi semula?",
+        "text": "Bagus Amir, sekurang-kurangnya dia dah dapat maklumat yang jelas. Kalau dia nak bincang dengan pasangan, kita bagi ruang dulu.\n\nAmir boleh tanya kalau mereka perlukan ringkasan untuk bincang dan bila masa yang selesa untuk kita follow-up. Dah sempat tanya?",
         "stage": "followup"
       },
       {
@@ -410,7 +417,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Baik. Catat masa yang dia setuju, kemudian susuli dengan satu soalan yang membantu, bukan mesej promosi yang berulang. Amir mahu saya semak ayat susulan sebelum dihantar esok?",
+        "text": "Okay, esok petang kita ikut masa yang dia sendiri setuju. Jangan hantar promosi bertalu-talu. Cukup satu mesej yang sambung perbualan semalam.\n\nAmir nak kita semak ayat follow-up dulu sebelum hantar?",
         "stage": "followup"
       },
       {
@@ -420,7 +427,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, itu perkembangan yang baik. Tapi jangan anggap sudah selesai jualan. Pastikan pelanggan faham semula produk, kos dan terma, kemudian gunakan saluran permohonan rasmi. Adakah pelanggan sudah bersedia menerima pautan proses tersebut?",
+        "text": "Alhamdulillah, Amir. Itu perkembangan yang bagus! Cuma kita jangan terus anggap jualan dah selesai.\n\nPastikan pelanggan jelas semula model, harga, tempoh dan terma, kemudian barulah guna saluran permohonan rasmi. Dia dah bersedia terima pautannya?",
         "stage": "closing"
       },
       {
@@ -430,7 +437,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Bagus. Pastikan Amir tidak meminta kata laluan, kod pengesahan atau dokumen sensitif dalam chat ini. Jika pelanggan bertanya, kita semak status melalui sistem rasmi, bukan menjanjikan kelulusan. Ada notis tindakan tambahan pada permohonan itu?",
+        "text": "Okay Amir. Bagus sebab pelanggan isi permohonan sendiri. Untuk keselamatan, jangan minta kata laluan atau kod pengesahan dia dalam chat.\n\nSekarang kita pantau status melalui sistem rasmi. Ada keluar apa-apa notis yang perlukan tindakan tambahan?",
         "stage": "registration"
       },
       {
@@ -440,7 +447,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Tahniah, Amir. Sekarang semak urusan penyerahan atau pemasangan mengikut prosedur semasa. Adakah pelanggan sudah menerima jadual daripada pihak berkaitan?",
+        "text": "Alhamdulillah, dah sampai satu lagi peringkat. 😊 Sekarang kita pastikan urusan penyerahan atau pemasangan ikut proses syarikat.\n\nPelanggan dah dapat jadual daripada pihak yang uruskan ke?",
         "stage": "aftersales"
       },
       {
@@ -450,7 +457,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Amir sudah membantu pelanggan melalui banyak langkah dengan baik. Untuk menentukan sama ada ia diiktiraf sebagai jualan pertama dan layak dikira komisen, kita mesti semak status transaksi rasmi. Amir boleh tunjukkan status umum yang tertera dalam portal tanpa berkongsi data pelanggan?",
+        "text": "Bagus Amir, perjalanan ni dah jauh. Tapi untuk sahkan betul-betul “first sale”, kita kena tengok status transaksi dalam rekod rasmi dulu, bukan berdasarkan WhatsApp semata-mata.\n\nAmir boleh semak status umum dalam portal? Tak perlu kongsi data peribadi pelanggan.",
         "stage": "aftersales"
       },
       {
@@ -460,8 +467,9 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, tahniah atas jualan pertama yang disahkan! 🎉 Kita juga perlu pastikan pelanggan tahu saluran servis dan cara mendapatkan bantuan. Selepas pengalaman ini, bahagian mana Amir rasa paling mencabar untuk kita baiki bagi jualan seterusnya?",
-        "stage": "coaching"
+        "text": "Alhamdulillah, tahniah Amir! 🎉 Jualan pertama dah disahkan dalam rekod.\n\nSekarang jangan lupa pelanggan pula. Pastikan dia tahu saluran servis kalau perlukan bantuan nanti.\n\nDaripada pengalaman tadi, Amir rasa part mana paling mencabar?",
+        "stage": "coaching",
+        "note": "Raikan pencapaian yang sudah disahkan, kemudian bantu ejen menilai pengalaman untuk jualan seterusnya."
       },
       {
         "who": "prospect",
@@ -470,7 +478,7 @@ window.KS_EXAMPLES = [
       },
       {
         "who": "agent",
-        "text": "Itu perkembangan yang baik. Kita boleh jadikan pengalaman tadi sebagai contoh untuk latihan yang lebih yakin. Minggu ini, Amir mahu kita berlatih dua contoh bantahan atau menyemak prospek seterusnya dahulu?",
+        "text": "Haa, yang penting sekarang Amir dah ada pengalaman sendiri. Bantahan kontrak tu memang perlukan fakta, bukan ayat pujuk semata-mata.\n\nMinggu ni Amir nak kita praktis dua lagi situasi bantahan atau semak prospek seterusnya dulu?",
         "stage": "coaching"
       },
       {
@@ -494,7 +502,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Saya faham. Komitmen bulanan memang kena ikut kemampuan. Boleh saya tahu, yang lebih membimbangkan ialah jumlah bayaran setiap bulan atau tempoh komitmen keseluruhan?",
+        "text": "Betul, kalau dah rasa berat dengan bajet, kita kena tengok betul-betul dulu.\n\nPuan lebih risau bayaran tiap-tiap bulan atau tempoh komitmen keseluruhan?",
         "note": "Kenal pasti punca bantahan sebelum memberikan promosi atau harga alternatif.",
         "stage": "objection"
       },
@@ -505,7 +513,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Kalau dua-dua merisaukan, lebih baik kita semak kemampuan dan jumlah kos penuh dulu. Jika bajet belum sesuai, tak mengapa tangguh. Mahu saya bantu susun perkara yang perlu dibandingkan supaya saudara boleh buat keputusan dengan tenang?",
+        "text": "Kalau kedua-duanya merisaukan, saya tak mahu puan buat keputusan yang membebankan. Kita semak jumlah kos penuh dan kemampuan dulu.\n\nPuan nak saya bantu susun perkara yang perlu dibandingkan, atau lebih selesa tangguh dahulu?",
         "note": "Kemampuan membayar lebih penting daripada memenuhi sasaran mendapat persetujuan.",
         "stage": "objection"
       },
@@ -529,7 +537,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Boleh, tentu sekali. Jika ada maklumat yang masih kurang jelas, saya boleh bantu jelaskan tanpa mendesak keputusan. Bahagian mana yang saudara mahu semak dahulu—produk, harga atau perjanjian?",
+        "text": "Boleh, ambil masa dulu ya. 😊\n\nKalau ada bahagian yang masih tak jelas, saya boleh bantu. Puan nak semak tentang produk, harga atau syarat dulu?",
         "note": "Tanya sama ada wujud persoalan yang belum terjawab, bukan mendesak keputusan.",
         "stage": "objection"
       },
@@ -540,7 +548,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Itu keputusan yang wajar. Ambil masa semak bajet keluarga dahulu. Saya boleh sediakan ringkasan bayaran dan tempoh yang telah disahkan. Saudara lebih selesa saya hantarkan ringkasan itu sekarang, atau kita berhenti di sini dahulu?",
+        "text": "Ya, bajet keluarga memang kena diutamakan. Saya boleh hantar ringkasan kos dan tempoh yang sudah disahkan supaya senang puan tengok.\n\nPuan nak saya kongsikan sekarang, atau kita berhenti dulu di sini?",
         "note": "Berikan maklumat, hormati masa pelanggan dan jangan mereka-reka had promosi.",
         "stage": "followup"
       },
@@ -564,7 +572,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Baik, saya faham. Pembelian yang melibatkan komitmen bulanan memang elok dibincangkan bersama. Ada maklumat tertentu yang suami puan mungkin mahu tahu, seperti kos penuh, waranti atau pemasangan?",
+        "text": "Betul puan, kalau melibatkan komitmen bulanan memang elok bincang berdua.\n\nBiasanya suami puan nak tahu bahagian mana dulu—jumlah kos, waranti atau pemasangan?",
         "note": "Jangan mempersenda atau menidakkan keperluan berbincang dengan pasangan.",
         "stage": "objection"
       },
@@ -575,7 +583,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Saya boleh sediakan ringkasan tempoh bayaran dan saluran servis berdasarkan syarat pelan yang disahkan. Puan boleh semak bersama dahulu. Maklumat mana paling membantu untuk saya ringkaskan—kos penuh atau perlindungan servis?",
+        "text": "Oh, dua perkara tu saya boleh bantu semak berdasarkan terma yang sah. Saya susun tempoh bayaran dan saluran servis sekali supaya puan senang bincang dengan suami.\n\nNak saya kongsikan ringkasan bila dah siap nanti?",
         "note": "Berikan bahan yang membantu keputusan tanpa menjanjikan waranti yang belum disahkan.",
         "stage": "objection"
       },
@@ -599,7 +607,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Soalan yang bagus. Kalau mahu banding secara adil, kita boleh semak kapasiti, ciri, waranti, pemasangan dan jumlah kos keseluruhan. Model yang Encik/Cik tengok itu ada spesifikasi yang sama?",
+        "text": "Memang wajar banding dulu, puan. Cuma kita kena pastikan yang dibandingkan tu setara—kapasiti, fungsi, waranti, pemasangan dan jumlah kos, bukan harga yang nampak di depan sahaja.\n\nModel yang puan tengok tu spesifikasinya sama ke?",
         "note": "Mulakan dengan fakta yang boleh dibandingkan, bukan serangan terhadap jenama lain.",
         "stage": "objection"
       },
@@ -610,7 +618,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Betul, bayaran tunai dan bulanan perlu dibandingkan pada jumlah keseluruhan, bukan ansuran sahaja. Saya boleh jelaskan perbezaan itu secara telus. Saudara mahu mula dengan jumlah kos atau ciri produknya?",
+        "text": "Oh, yang satu bayar tunai dan satu lagi bayaran bulanan ya. Kalau macam tu kita kena banding jumlah keseluruhan sekali, supaya puan nampak perbezaan sebenar.\n\nPuan nak kita tengok kos penuh dulu atau fungsi kedua-dua model?",
         "note": "Bezakan pembiayaan ansuran dan bayaran tunai tanpa menyembunyikan kos.",
         "stage": "presentation"
       },
@@ -634,7 +642,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Saya faham kerisauan itu. Untuk penamatan awal, saya perlu rujuk klausa rasmi bagi pelan berkenaan dahulu. Saudara lebih risau tentang tempoh komitmen atau sebarang caj jika menamatkan lebih awal?",
+        "text": "Betul, tempoh tu kena fikir betul-betul. Kalau nak berhenti awal, saya kena semak klausa rasminya dulu supaya tak tersalah bagi maklumat.\n\nPuan lebih risau tempoh komitmen atau caj penamatan awal?",
         "note": "Jangan mereka-reka penalti, pengecualian atau hak pembatalan.",
         "stage": "objection"
       },
@@ -645,7 +653,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Baik. Saya akan semak bayaran bulanan, tempoh dan jumlah keseluruhan menggunakan maklumat yang disahkan. Mahu saya susun semuanya dalam satu ringkasan supaya mudah dibandingkan?",
+        "text": "Boleh, puan. Saya semak bayaran bulanan, tempoh dan jumlah keseluruhan berdasarkan dokumen rasmi, kemudian saya ringkaskan.\n\nKalau saya hantar semuanya sekali, senang untuk puan bandingkan ya?",
         "note": "Bantahan kontrak diselesaikan melalui ketelusan, bukan pengalihan perhatian kepada ansuran rendah.",
         "stage": "presentation"
       },
@@ -669,7 +677,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Pemasangan standard mungkin termasuk dalam pelan, tetapi kerja atau bahan tambahan bergantung pada keadaan lokasi. Supaya saya boleh semak skopnya, boleh puan terangkan sama ada pemasangan memerlukan tambahan paip atau pendawaian?",
+        "text": "Kalau perlu tambahan paip atau kerja lain, itu memang kena semak ikut keadaan rumah dulu. Saya tak mahu terus janji semua percuma.\n\nPuan rasa lokasi pemasangan tu memerlukan tambahan paip atau pendawaian?",
         "note": "Bezakan perkataan percuma untuk kerja standard daripada semua situasi pemasangan.",
         "stage": "objection"
       },
@@ -680,7 +688,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Kita perlu rujuk waranti dan saluran servis rasmi model yang puan pilih. Saya boleh semak siapa yang mengurus aduan serta syarat perlindungan yang terpakai. Puan mahu saya susun cara menghubungi pihak servis juga?",
+        "text": "Untuk kerosakan, saya semak dulu waranti dengan saluran servis rasmi model tersebut. Biar jelas siapa yang urus dan apa yang dilindungi.\n\nPuan nak saya kongsikan juga cara buat aduan nanti?",
         "note": "Jangan menjanjikan servis atau penggantian percuma melebihi skop rasmi.",
         "stage": "objection"
       },
@@ -704,7 +712,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Salam. Saya nak pastikan penerangan produk yang dikongsi tempoh hari jelas. Kalau masih ingin bandingkan pilihan, saya sedia bantu. Ada perkara yang masih saudara mahu tahu, atau belum sesuai untuk sambung sekarang?",
+        "text": "Assalamualaikum. Saya sambung sekejap tentang pilihan produk yang kita bincang hari tu. 😊\n\nKalau masih nak bandingkan, saya boleh bantu. Atau buat masa ni belum sesuai untuk teruskan?",
         "note": "Satu susulan yang relevan biasanya lebih baik daripada beberapa mesej mendesak.",
         "stage": "followup"
       },
@@ -715,7 +723,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Baik, terima kasih maklumkan. Saya hormati keputusan saudara. Kalau mahu sambung semula nanti, boleh hubungi saya apabila sesuai. 😊",
+        "text": "Baik, terima kasih sebab maklumkan. Tak apa, kita berhenti dulu di sini. Kalau nak sambung semula nanti, boleh mesej saya bila sesuai ya. 😊",
         "note": "Tidak perlu menganggap setiap tangguhan sebagai jemputan untuk terus menghubungi.",
         "stage": "followup"
       },
@@ -739,7 +747,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Itu kebimbangan yang wajar. Pengalaman bukan satu-satunya perkara penting, tetapi kita tetap perlu belajar cara membantu pelanggan. Saya boleh terangkan tugasan dan sokongan yang benar-benar tersedia. Yang saudara paling risau, produk atau cara bercakap dengan orang?",
+        "text": "Normal kalau belum pernah buat sales rasa macam tu. Tak perlu hafal semua benda sebelum mula, tetapi kita kena tahu cara semak maklumat bila tak pasti.\n\nAmir paling risau nak faham produk atau nak mula bercakap dengan orang?",
         "note": "Elakkan dakwaan sesiapa pasti berjaya atau boleh memperoleh pendapatan tanpa usaha.",
         "stage": "objection"
       },
@@ -750,7 +758,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Tidak semestinya semua ejen menggunakan saluran yang sama; kita perlu semak syarat perniagaan masing-masing. Saudara lebih selesa mulakan dengan perbualan WhatsApp, kandungan ringkas atau aktiviti bersemuka?",
+        "text": "Tak semestinya, Amir. Cara dapatkan prospek bergantung pada bisnes dan aktiviti yang sesuai dengan masa kita.\n\nKalau nak mula, Amir lebih selesa guna WhatsApp, posting ringkas atau berjumpa orang?",
         "note": "Jangan mencipta syarat aktiviti wajib yang belum disahkan.",
         "stage": "coaching"
       },
@@ -774,7 +782,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Faham. Saya tak mahu bagi tugasan yang membebankan. Boleh saya tahu berapa banyak masa yang realistik untuk saudara peruntukkan dalam seminggu, jika masih mahu cuba?",
+        "text": "Kalau kerja shift, saya faham masa memang tak menentu. Kita tak perlu paksa jadual macam orang lain.\n\nDalam seminggu, Amir rasa ada masa yang betul-betul realistik untuk cuba satu aktiviti kecil?",
         "note": "Dengar dahulu sebelum menganggap Agent tidak komited.",
         "stage": "objection"
       },
@@ -785,7 +793,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Kalau begitu, kita boleh cuba satu perkara kecil pada hari Ahad, contohnya fahami satu produk dan siapkan satu pengenalan ringkas. Adakah saudara selesa mencuba cara itu dahulu, atau lebih baik tangguh sehingga jadual lebih lapang?",
+        "text": "Kalau satu jam hari Ahad, kita mula dengan itu dulu. Boleh pilih satu produk dan sediakan satu mesej pengenalan.\n\nAmir nak cuba cara tu, atau sekarang lebih sesuai fokus kerja dulu?",
         "note": "Bimbing mengikut kapasiti sebenar, bukan membandingkan Agent baharu dengan orang berpengalaman.",
         "stage": "coaching"
       },
@@ -810,7 +818,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Assalamualaikum. 😊 Saya nak bertanya khabar tentang perjalanan saudara selepas menyertai pasukan. Apa yang paling mencabar setakat ini—memahami produk, mencari prospek atau mengurus masa?",
+        "text": "Assalamualaikum, Amir! Apa khabar? 😊\n\nSaya nak check sikit macam mana perjalanan Amir sejak join team. Setakat ni yang paling susah bahagian mana—produk, cari prospek atau masa?",
         "note": "Elakkan terus melabel Agent malas atau tidak komited.",
         "stage": "rapport"
       },
@@ -821,7 +829,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Terima kasih sebab berterus terang. Kita tak perlu hadap semua bahan sekali gus. Kalau kita pilih satu langkah kecil dahulu, saudara lebih selesa belajar satu produk atau cuba satu posting?",
+        "text": "Oh, kalau bahan terlalu banyak memang boleh jadi blur. Tak payah hadap semuanya sekali gus.\n\nKalau kita pilih satu perkara minggu ni, Amir lebih selesa faham satu produk atau cuba satu posting dulu?",
         "note": "Kurangkan beban, bukannya menambah tugasan latihan.",
         "stage": "coaching"
       },
@@ -832,7 +840,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Memang boleh berlaku orang tidak membalas. Tujuan awal ialah belajar memulakan perbualan dengan sopan dan memahami respons pelanggan. Ada kenalan yang saudara rasa selesa untuk mula berlatih tanpa mendesak?",
+        "text": "Betul, memang ada orang yang tak balas. Itu normal, tapi kita tak perlu paksa sesiapa. Mula-mula ni kita belajar cara membuka perbualan sahaja.\n\nAda kenalan yang Amir selesa untuk tegur tanpa rasa macam tengah hard sell?",
         "note": "Bina keyakinan melalui tindakan kecil yang boleh dicapai.",
         "stage": "coaching"
       },
@@ -843,7 +851,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Faham, kita susun ikut jadual saudara. Berapa minit yang realistik untuk saudara luangkan dalam seminggu, dan hari apa paling sesuai?",
+        "text": "Okay, kalau kerja shift kita susun ikut masa Amir, bukan ikut jadual orang lain.\n\nDalam seminggu Amir rasa boleh luang berapa minit, dan hari apa paling mudah?",
         "note": "Hormati situasi Agent dan elakkan tekanan yang tidak realistik.",
         "stage": "coaching"
       },
@@ -854,7 +862,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Baik, malam Ahad kita cuba satu tindakan kecil. Saya boleh kongsikan contoh pengenalan dan satu bahan produk yang sudah disahkan. Saudara mahu saya semak draf sebelum saudara siarkan?",
+        "text": "Boleh, malam Ahad kita cuba satu langkah kecil dulu. Saya boleh kongsikan contoh ayat dan satu bahan produk yang sudah disahkan.\n\nAmir nak saya semak draf mesej tu sebelum hantar?",
         "note": "Tetapkan susulan yang dipersetujui, bukan memantau setiap masa.",
         "stage": "coaching"
       },
@@ -878,7 +886,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Boleh kita semak dahulu, puan. Status permohonan mungkin berbeza mengikut peringkat proses, jadi saya tak mahu menjanjikan pembatalan tanpa semakan. Di portal, status semasa masih diproses atau sudah diluluskan?",
+        "text": "Boleh kita semak dulu, puan. Sebab proses untuk tangguh atau tarik balik permohonan bergantung pada status sekarang. Saya tak mahu janji sesuatu yang belum disahkan.\n\nDekat portal, permohonan puan masih diproses atau dah diluluskan?",
         "stage": "objection"
       },
       {
@@ -888,7 +896,7 @@ window.KS_BRANCHES = [
       },
       {
         "who": "agent",
-        "text": "Terima kasih berterus terang. Kita rujuk proses rasmi untuk menghentikan atau menarik balik permohonan, jika dibenarkan pada status itu. Jika puan tidak mahu meneruskan, saya hormati keputusan itu. Mahu saya kongsikan saluran rasmi untuk puan membuat semakan?",
+        "text": "Terima kasih sebab berterus terang, puan. Kalau komitmen tu belum sesuai, kita tak perlu paksa teruskan.\n\nSaya semak saluran rasmi untuk permintaan tangguh atau tarik balik, kalau dibenarkan pada tahap ini. Puan nak saya kongsikan cara semak dengan pihak yang uruskan?",
         "stage": "followup"
       },
       {

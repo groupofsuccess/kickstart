@@ -51,11 +51,12 @@
   function renderProposal(){
     const el=$('ksProposal');if(!pending){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
     const r=pending.result,method=r.mode==='gemini'?'Cadangan Disediakan':'Panduan Asas';
+    const recordHint=pending.internal?'Ini soalan kerja sendiri, bukan mesej yang diterima. Jika anda benar-benar menghantar ayat kepada Agent atau pelanggan, hanya mesej keluar yang akan direkodkan.':'Semak atau ubah teks di bawah jika ayat dalam WhatsApp berbeza. Hanya teks ini akan dimasukkan ke dalam sejarah.';
     el.innerHTML=`<div class="ks-reply-heading"><div><span class="ks-label">CADANGAN RESPONS</span><h2>Apa patut saya balas?</h2></div><span class="ks-tag">${esc(method)}</span></div>
       <div class="ks-reply-text" id="ksReplyText">${linkify(terms(r.reply||''))}</div>
       <div class="ks-action-row"><button class="ks-btn ks-primary" id="ksCopy">Salin Balasan</button><button class="ks-btn ks-minor" id="ksDiscard">Buang cadangan</button></div>
       <div class="ks-actual-box"><label for="ksActualReply">Jika anda sudah membalas, apa mesej sebenar yang dihantar?</label>
-        <p class="ks-help">Semak atau ubah teks di bawah jika ayat dalam WhatsApp berbeza. Hanya teks ini akan dimasukkan ke dalam sejarah.</p>
+        <p class="ks-help">${esc(recordHint)}</p>
         <textarea id="ksActualReply" maxlength="1500" rows="4" aria-label="Mesej yang benar-benar dihantar">${esc(pending.actualReply)}</textarea>
         <button class="ks-btn ks-outline" id="ksSent">Rekod mesej sebenar</button><p class="ks-help">Jika ini sekadar soalan kerja sendiri, tidak perlu merekodkannya.</p></div>
       ${r.warning?`<p class="ks-inline-note">${esc(terms(r.warning))}</p>`:''}
@@ -66,9 +67,9 @@
       const c=current(),actual=$('ksActualReply').value.trim();
       if(!actual){notice('Tampal atau tulis mesej sebenar yang telah dihantar dahulu.',true);$('ksActualReply').focus();return;}
       if(maybeInjection(actual)&&!confirm('Mesej mungkin mengandungi data peribadi. Padam butiran sensitif sebelum merekodkan. Teruskan?'))return;
-      const t=Date.now();c.history.push({who:'prospect',text:pending.message,recordedAt:t},{who:'agent',text:actual,recordedAt:t});
+      const t=Date.now();if(!pending.internal)c.history.push({who:'prospect',text:pending.message,recordedAt:t});c.history.push({who:'agent',text:actual,recordedAt:t});
       c.history=c.history.slice(-18);pending=null;$('ksMessage').value='';persist();renderProposal();renderHistory();
-      notice('Teks sebenar telah direkodkan. Mesej seterusnya akan menggunakan kronologi ini.');$('ksMessage').focus();
+      notice('Teks sebenar telah direkodkan. Soalan kerja sendiri tidak dianggap mesej prospek.');$('ksMessage').focus();
     });
     $('ksDiscard').addEventListener('click',()=>{pending=null;renderProposal();notice('Cadangan dibuang. Tiada mesej direkodkan.');});
   }
@@ -79,14 +80,19 @@
   function newSession(){if(pending&&!confirm('Cadangan belum disahkan hantar. Mulakan sesi baharu?'))return;const c=blank();sessions.unshift(c);sessions=sessions.slice(0,12);active=c.id;pending=null;$('ksMessage').value='';persist();renderSessions();notice('Sesi baharu dibuat untuk prospek yang berbeza.');}
   function rename(){const c=current();if(!c)return;const newName=prompt('Nama ringkas sesi (elakkan nama penuh/telefon pelanggan):',c.name);if(newName==null)return;c.name=String(newName).trim().slice(0,60)||c.name;persist();sessionSelect();}
   function removeSession(){if(!confirm('Padam sesi ini daripada Kick-Start pada peranti ini?'))return;sessions=sessions.filter(s=>s.id!==active);if(!sessions.length)sessions=[blank()];active=sessions[0].id;pending=null;$('ksMessage').value='';persist();renderSessions();notice('Sesi dipadam.');}
+  function isWorkQuestion(raw){
+    const m=String(raw||'').trim().toLowerCase();
+    // Sengaja ketat: jangan tersalah klasifikasi mesej pelanggan biasa sebagai soalan dalaman.
+    return /^(?:(?:agent|ejen|customer|pelanggan|prospek|team|pasukan)\s+saya\b|(?:saya|aku)\s+(?:nak\s+(?:guide|bimbing|latih)\s+(?:agent|ejen)|tak\s+tahu\s+(?:nak\s+balas|nak\s+guide|nak\s+reply)|patut\s+balas|perlu\s+balas)|(?:macam mana|bagaimana|apa)\s+(?:saya\s+(?:patut|perlu|kena|boleh)\s+(?:balas|bimbing|guide|reply)|nak\s+saya\s+balas|perlu\s+saya\s+buat)\b|tolong\s+(?:guide|ajar|bantu)\s+saya\b)/i.test(m);
+  }
   function maybeInjection(raw){return /password|kata laluan|OTP|no\.?(?: kad| ic| kp)|mykad|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b(?:\+?60|0)1\d[\s-]?(?:\d[\s-]?){7,9}\b|\b\d{6}-?\d{2}-?\d{4}\b/i.test(raw);}
   async function generate(){if(loading)return;const c=current();const text=$('ksMessage').value.trim();if(text.length<3){notice('Tampal mesej atau soalan kerja terlebih dahulu.',true);return;}if(text.length>2800){notice('Mesej terlalu panjang. Had maksimum ialah 2,800 aksara.',true);return;}
     if(maybeInjection(text)){
       if(!confirm('Mesej mungkin mengandungi data peribadi atau sensitif. Pastikan maklumat tersebut dibuang sebelum diproses. Teruskan?'))return;
     }
     loading=true;$('ksGenerate').disabled=true;$('ksGenerate').textContent='Sedang menyediakan…';showProgress('Mencari panduan berkaitan dan menyediakan respons…');notice('');
-    try{const r=await window.KS_API.call('apiKSReply',[window.KS_guardSession,{role,business:'Singer',message:text,history:c.history.slice(-12)}]);if(!r||!r.reply)throw Error('Respons kosong.');
-      pending={message:text,result:r,actualReply:terms(r.reply||'').slice(0,1500)};renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
+    try{const r=await window.KS_API.call('apiKSReply',[window.KS_guardSession,{role,business:'Singer',inputKind:isWorkQuestion(text)?'internal':'message',message:text,history:c.history.slice(-12)}]);if(!r||!r.reply)throw Error('Respons kosong.');
+      pending={message:text,result:r,actualReply:isWorkQuestion(text)?'':terms(r.reply||'').slice(0,1500),internal:isWorkQuestion(text)};renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){showProgress('');const msg=String(err&&err.message||'Tidak dapat menjana balasan.');notice(msg,true);if(/^RG Access Guard:/i.test(msg)&&typeof window.KS_accessDenied==='function')window.KS_accessDenied(msg);}
     finally{loading=false;$('ksGenerate').disabled=false;$('ksGenerate').textContent='Cadangkan Balasan';}
   }
