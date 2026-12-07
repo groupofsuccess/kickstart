@@ -430,6 +430,22 @@
         historyTotal:context.total,historyOmitted:context.omitted,
         alternativeToAvoid:typeof options.alternativeToAvoid==='string'?options.alternativeToAvoid.slice(0,1100):''
       }]);
+      // Cadangan tidak tersedia bukan bubble yang boleh disalin atau direkod.
+      // Simpan mesej masuk sebenar supaya kronologi tidak hilang walaupun
+      // servis tidak dapat menjana balasan. Input kekal untuk cuba semula.
+      if(r&&(r.mode==='unavailable'||r.status==='unavailable')){
+        if(active!==startedSession||role!==startedRole||JSON.stringify(c.history)!==originalHistory){
+          notice('Sesi berubah semasa permintaan diproses. Semak sesi dan cuba lagi.',true);return;
+        }
+        if(kind==='message'&&!sameIncoming){
+          c.history.push({who:'prospect',text,recordedAt:Date.now()});
+          c.history=c.history.slice(-MAX_SAVED_MESSAGES);
+          persist();renderHistory();
+        }
+        pending=null;renderProposal();
+        notice('Cadangan belum dapat disediakan. Mesej diterima telah disimpan dalam sejarah. Cuba tekan Cadangkan Balasan sekali lagi.',true);
+        return;
+      }
       if(!r||!r.reply)throw Error('Respons kosong.');
       // Elakkan balasan daripada satu sesi masuk ke sesi lain apabila pengguna bertukar sesi ketika proses berjalan.
       if(active!==startedSession||role!==startedRole||JSON.stringify(c.history)!==originalHistory){
