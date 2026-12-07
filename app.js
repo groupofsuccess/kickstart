@@ -121,14 +121,14 @@
     }
     const head=`<div class="ks-reply-heading"><div><span class="ks-label">CADANGAN RESPONS</span><h2>Apa patut saya balas?</h2></div><span class="ks-tag">${esc(method)}</span></div>`;
     const details=`${r.warning?`<p class="ks-inline-note">${esc(terms(r.warning))}</p>`:''}
-      <details class="ks-explain"><summary>Kenapa balas begini? Apa langkah seterusnya?</summary><p><b>Sebab:</b> ${esc(terms(r.why||'Respons disesuaikan dengan soalan semasa.'))}</p><p><b>Selepas ini:</b> ${esc(terms(r.next||'Tunggu respons sebenar prospek sebelum meneruskan.'))}</p>${r.source?`<p class="ks-source">Rujukan: ${esc(terms(r.source))}</p>`:''}</details>`;
+      <details class="ks-explain"><summary>Kenapa balas begini? Apa langkah seterusnya?</summary><p><b>Sebab:</b> ${esc(terms(r.why||'Respons disesuaikan dengan soalan semasa.'))}</p><p><b>Selepas ini:</b> ${esc(terms(r.next||'Tunggu respons sebenar prospek sebelum meneruskan.'))}</p></details>`;
     if(!multiple){
       el.innerHTML=head+`<div class="ks-reply-text" id="ksReplyText">${linkify(terms(r.reply||''))}</div>
-        <div class="ks-action-row"><button class="ks-btn ks-primary" id="ksCopy">Salin Balasan</button><button class="ks-btn ks-minor" id="ksDiscard">Buang cadangan</button></div>
+        <div class="ks-action-row"><button class="ks-btn ks-primary" id="ksCopy">Salin Balasan</button><button class="ks-btn ks-minor" id="ksRegenerate">Jana Semula</button><button class="ks-btn ks-minor" id="ksDiscard">Batalkan Cadangan</button></div>
         <div class="ks-actual-box"><label for="ksActualReply">Jika anda sudah membalas, apa mesej sebenar yang dihantar?</label>
         <p class="ks-help">${esc(recordHint)}</p>
         <textarea id="ksActualReply" maxlength="1500" rows="4" aria-label="Mesej sebenar dihantar">${esc(pending.actualReply||pending.actualParts[0])}</textarea>
-        <button class="ks-btn ks-outline" id="ksSent">Rekod mesej sebenar</button><p class="ks-help">Jika ini sekadar soalan kerja sendiri, tidak perlu merekodkannya.</p></div>`+details;
+        <button class="ks-btn ks-outline" id="ksSent">Rekod mesej sebenar</button><p class="ks-help">Hanya rekod jika mesej ini benar-benar dihantar melalui WhatsApp.</p></div>`+details;
       $('ksCopy').addEventListener('click',()=>copyText(terms(r.reply||'')));
       $('ksActualReply').addEventListener('input',e=>{pending.actualReply=e.target.value;pending.actualParts[0]=e.target.value;});
       $('ksSent').addEventListener('click',()=>{
@@ -148,7 +148,7 @@
             <textarea class="ks-actual-part" id="ksActualPart${i}" rows="3" maxlength="1500">${esc(pending.actualParts[i])}</textarea>
             <div class="ks-action-row"><button class="ks-btn ks-outline" data-part-record="${i}">Rekod mesej ini</button><button class="ks-btn ks-minor" data-part-skip="${i}">Tidak dihantar</button></div>`}
         </div>`).join('')+
-        `<div class="ks-action-row"><button class="ks-btn ks-minor" id="ksDiscard">Buang baki cadangan</button></div>`+details;
+        `<div class="ks-action-row">${!status.some(x=>x==='sent')?'<button class="ks-btn ks-minor" id="ksRegenerate">Jana Semula</button>':''}<button class="ks-btn ks-minor" id="ksDiscard">${status.some(x=>x==='sent')?'Selesaikan tanpa hantar baki':'Batalkan Cadangan'}</button></div>`+details;
       const nextIndex=status.findIndex(x=>!x);
       el.querySelectorAll('[data-part-copy]').forEach(b=>b.addEventListener('click',()=>copyText(terms(parts[Number(b.dataset.partCopy)]))));
       el.querySelectorAll('.ks-actual-part').forEach(area=>area.addEventListener('input',e=>{pending.actualParts[Number(e.target.id.replace('ksActualPart',''))]=e.target.value;}));
@@ -167,7 +167,35 @@
         else{renderProposal();notice('Mesej '+(i+1)+' tidak direkodkan kerana tidak dihantar.');}
       }));
     }
-    $('ksDiscard').addEventListener('click',()=>{const incomingRecorded=!!pending.incomingRecorded;pending=null;renderProposal();notice(incomingRecorded?'Cadangan dibuang. Mesej diterima masih berada dalam sejarah; mesej keluar yang belum direkod tidak dianggap dihantar.':'Cadangan dibuang.');});
+    const regen=$('ksRegenerate');
+    if(regen)regen.addEventListener('click',()=>regenerateProposal());
+    $('ksDiscard').addEventListener('click',()=>{
+      if(loading){notice('Cadangan sedang disediakan. Selesaikan proses dahulu.',true);return;}
+      const statuses=Array.isArray(pending.partStatus)?pending.partStatus:[];
+      const alreadySent=statuses.some(x=>x==='sent');
+      const promptText=alreadySent
+        ?'Selesaikan cadangan ini tanpa menghantar mesej selebihnya?\n\nMesej yang telah direkod akan KEKAL dalam sejarah.'
+        :'Batalkan cadangan yang belum dihantar?\n\nSejarah perbualan tidak akan dipadam dan mesej WhatsApp tidak akan berubah.';
+      if(!confirm(promptText))return;
+      const incomingRecorded=!!pending.incomingRecorded;
+      pending=null;renderProposal();
+      notice(alreadySent?'Cadangan selebihnya dibatalkan. Mesej sebenar yang sudah dihantar kekal.':
+        incomingRecorded?'Cadangan dibatalkan. Mesej diterima masih berada dalam sejarah.':'Cadangan dibatalkan. Sejarah tidak berubah.');
+    });
+  }
+  function regenerateProposal(){
+    if(loading){notice('Cadangan masih sedang disediakan.',true);return;}
+    if(!pending)return;
+    const statuses=Array.isArray(pending.partStatus)?pending.partStatus:[];
+    if(statuses.some(x=>x==='sent')){notice('Ada mesej yang sudah dihantar. Jangan jana semula cadangan lama; sambung daripada mesej sebenar dalam sejarah.',true);return;}
+    const editedInput=$('ksMessage').value.trim();
+    if(editedInput&&editedInput!==pending.message&&!confirm('Teks input sekarang berbeza. Jana semula untuk mesej asal yang sedang dicadangkan?'))return;
+    const originalParts=replyParts(pending.result);
+    if(pending.actualParts&&pending.actualParts.some((t,i)=>t!==terms(originalParts[i]||'').slice(0,1500))&&
+       !confirm('Anda sudah mengubah teks cadangan. Jana Semula akan menggantikannya. Teruskan?'))return;
+    const oldSuggestion=pending.result.reply;
+    $('ksMessage').value=pending.message;
+    generate({alternativeToAvoid:oldSuggestion});
   }
   function confirmActual(actual){
     if(maybeInjection(actual)&&!confirm('Mesej mengandungi data peribadi. Sila padam butiran sensitif sebelum merekodkan. Teruskan?'))return false;
@@ -192,7 +220,7 @@
     return /^(?:(?:agent|ejen|customer|pelanggan|prospek|team|pasukan)\s+saya\b|(?:saya|aku)\s+(?:nak\s+(?:guide|bimbing|latih)\s+(?:agent|ejen)|tak\s+tahu\s+(?:nak\s+balas|nak\s+guide|nak\s+reply)|patut\s+balas|perlu\s+balas)|(?:macam mana|bagaimana|apa)\s+(?:saya\s+(?:patut|perlu|kena|boleh)\s+(?:balas|bimbing|guide|reply)|nak\s+saya\s+balas|perlu\s+saya\s+buat)\b|tolong\s+(?:guide|ajar|bantu)\s+saya\b)/i.test(m);
   }
   function maybeInjection(raw){return /password|kata laluan|OTP|no\.?(?: kad| ic| kp)|mykad|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b(?:\+?60|0)1\d[\s-]?(?:\d[\s-]?){7,9}\b|\b\d{6}-?\d{2}-?\d{4}\b/i.test(raw);}
-  async function generate(){if(loading)return;const c=current();const text=$('ksMessage').value.trim();if(text.length<1){notice('Tampal mesej atau soalan kerja terlebih dahulu.',true);return;}if(text.length>2800){notice('Mesej terlalu panjang. Had maksimum ialah 2,800 aksara.',true);return;}
+  async function generate(options={}){if(loading)return;const c=current();const text=$('ksMessage').value.trim();if(text.length<1){notice('Tampal mesej atau soalan kerja terlebih dahulu.',true);return;}if(text.length>2800){notice('Mesej terlalu panjang. Had maksimum ialah 2,800 aksara.',true);return;}
     if(maybeInjection(text)){
       if(!confirm('Mesej mungkin mengandungi data peribadi atau sensitif. Pastikan maklumat tersebut dibuang sebelum diproses. Teruskan?'))return;
     }
@@ -212,7 +240,8 @@
     try{
       const r=await window.KS_API.call('apiKSReply',[window.KS_guardSession,{
         role:startedRole,business:'Singer',inputKind:kind,message:text,history:context.history,
-        historyTotal:context.total,historyOmitted:context.omitted
+        historyTotal:context.total,historyOmitted:context.omitted,
+        alternativeToAvoid:typeof options.alternativeToAvoid==='string'?options.alternativeToAvoid.slice(0,1100):''
       }]);
       if(!r||!r.reply)throw Error('Respons kosong.');
       // Elakkan balasan daripada satu sesi masuk ke sesi lain apabila pengguna bertukar sesi ketika proses berjalan.
