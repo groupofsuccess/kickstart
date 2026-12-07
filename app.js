@@ -11,24 +11,44 @@
   const MAX_SAVED_MESSAGES=80, CONTEXT_MAX_CHARS=32000, CONTEXT_HEAD=6;
   function contextFor(history){
     const all=Array.isArray(history)?history:[];
-    const chosen=[],head=Math.min(CONTEXT_HEAD,all.length);
+    const selected=new Map();
     let budget=CONTEXT_MAX_CHARS;
-    // Maklumat awal seperti nama/sumber perkenalan kekal, walaupun chat panjang.
-    for(let i=0;i<head;i++){
-      const x=all[i];if(!x||!x.text)continue;
-      const text=String(x.text).slice(0,1200);const cost=text.length+40;
-      if(cost<=budget){chosen.push({index:i,who:x.who,text});budget-=cost;}
+    function add(i){
+      if(selected.has(i)||!all[i]||!all[i].text)return false;
+      const text=String(all[i].text).slice(0,1200),cost=text.length+60;
+      if(cost>budget)return false;
+      selected.set(i,{index:i,who:all[i].who,text,seq:i+1});budget-=cost;
+      return true;
     }
-    // Beri keutamaan kepada mesej paling baharu; sejarah penuh kekal pada peranti.
-    const latest=[];
-    for(let i=all.length-1;i>=head;i--){
+    // Keep the opening context and most recent dialogue. Reserve room for
+    // important intermediate turns when very long chats are truncated.
+    for(let i=0;i<Math.min(CONTEXT_HEAD,all.length);i++)add(i);
+    const reserve=all.length>30?Math.min(4000,Math.floor(budget/5)):0;
+    for(let i=all.length-1;i>=CONTEXT_HEAD;i--){
       const x=all[i];if(!x||!x.text)continue;
-      const text=String(x.text).slice(0,1200);const cost=text.length+40;
-      if(cost>budget)break;
-      latest.push({index:i,who:x.who,text});budget-=cost;
+      const cost=String(x.text).slice(0,1200).length+60;
+      if(cost>Math.max(0,budget-reserve))break;
+      add(i);
     }
-    const items=[...chosen,...latest.reverse()].sort((a,b)=>a.index-b.index);
-    return {history:items.map(({who,text})=>({who,text})),total:all.length,omitted:all.length-items.length};
+    // Preserve select intermediate evidence (and the question immediately
+    // preceding it), not an AI-created summary that may distort facts.
+    const salient=/(?:nama saya|panggil saya|threads|facebook|tiktok|instagram|dari mana|jumpa.*mana|bajet|budget|\bRM\s*\d|model|produk|dokumen|status|permohonan|sudah|dah hantar|dah buat|tak menjadi|setuju|tak setuju|mahal|kontrak|pemasangan|first sale|jualan pertama)/i;
+    let pairs=0;
+    for(let i=all.length-1;i>=CONTEXT_HEAD&&pairs<10;i--){
+      if(selected.has(i)||!all[i]||!salient.test(String(all[i].text||'')))continue;
+      if(i>0&&all[i].who==='prospect'&&all[i-1]&&all[i-1].who==='agent'&&!selected.has(i-1)){
+        const cost=String(all[i-1].text||'').slice(0,1200).length+60;
+        if(cost<=budget)add(i-1);
+      }
+      if(add(i))pairs++;
+    }
+    // Fill spare budget with the newest remaining turns.
+    for(let i=all.length-1;i>=CONTEXT_HEAD;i--){
+      if(selected.has(i)||!all[i]||!all[i].text)continue;
+      if(String(all[i].text).slice(0,1200).length+60<=budget)add(i);
+    }
+    const items=[...selected.values()].sort((a,b)=>a.index-b.index);
+    return {history:items.map(({who,text,seq})=>({who,text,seq})),total:all.length,omitted:all.length-items.length};
   }
   const sourceExamples=Array.isArray(window.KS_EXAMPLES)?window.KS_EXAMPLES:[];
   const sourceBranches=Array.isArray(window.KS_BRANCHES)?window.KS_BRANCHES:[];
@@ -111,7 +131,7 @@
     return /^(?:(?:agent|ejen|customer|pelanggan|prospek|team|pasukan)\s+saya\b|(?:saya|aku)\s+(?:nak\s+(?:guide|bimbing|latih)\s+(?:agent|ejen)|tak\s+tahu\s+(?:nak\s+balas|nak\s+guide|nak\s+reply)|patut\s+balas|perlu\s+balas)|(?:macam mana|bagaimana|apa)\s+(?:saya\s+(?:patut|perlu|kena|boleh)\s+(?:balas|bimbing|guide|reply)|nak\s+saya\s+balas|perlu\s+saya\s+buat)\b|tolong\s+(?:guide|ajar|bantu)\s+saya\b)/i.test(m);
   }
   function maybeInjection(raw){return /password|kata laluan|OTP|no\.?(?: kad| ic| kp)|mykad|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b(?:\+?60|0)1\d[\s-]?(?:\d[\s-]?){7,9}\b|\b\d{6}-?\d{2}-?\d{4}\b/i.test(raw);}
-  async function generate(){if(loading)return;const c=current();const text=$('ksMessage').value.trim();if(text.length<3){notice('Tampal mesej atau soalan kerja terlebih dahulu.',true);return;}if(text.length>2800){notice('Mesej terlalu panjang. Had maksimum ialah 2,800 aksara.',true);return;}
+  async function generate(){if(loading)return;const c=current();const text=$('ksMessage').value.trim();if(text.length<1){notice('Tampal mesej atau soalan kerja terlebih dahulu.',true);return;}if(text.length>2800){notice('Mesej terlalu panjang. Had maksimum ialah 2,800 aksara.',true);return;}
     if(maybeInjection(text)){
       if(!confirm('Mesej mungkin mengandungi data peribadi atau sensitif. Pastikan maklumat tersebut dibuang sebelum diproses. Teruskan?'))return;
     }
