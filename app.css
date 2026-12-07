@@ -244,3 +244,29 @@
 #ksAppRoot .ks-reply-segment label{margin:13px 0 6px}
 #ksAppRoot .ks-reply-segment textarea{min-height:94px}
 #ksAppRoot .ks-reply-segment .ks-action-row{margin-top:9px}
+
+/* Storan pelayar + pemulihan sejarah; sengaja tidak menyentuh gaya Access Guard. */
+#ksAppRoot .ks-autosave-status{display:flex;align-items:center;gap:8px;color:#2b745b;font-size:12px;font-weight:700;margin:12px 0 5px}
+#ksAppRoot .ks-autosave-status>span:first-child{display:inline-flex;align-items:center;justify-content:center;color:#fff;background:#31906d;border-radius:50%;width:19px;height:19px;font-size:12px}
+#ksAppRoot .ks-restore-box{margin:16px 0 12px;border:1px solid #e5e8ec;border-radius:13px;background:#fbfcfd;padding:14px}
+#ksAppRoot .ks-restore-box>summary{cursor:pointer;font-size:13px;color:#922644;font-weight:800;list-style:revert}
+#ksAppRoot .ks-restore-box>p{margin:10px 0}
+#ksAppRoot .ks-restore-box>label,#ksAppRoot .ks-bulk-box label{margin-top:12px}
+#ksAppRoot .ks-restore-box select{width:100%;flex:auto;margin-bottom:7px}
+#ksAppRoot .ks-restore-box textarea{min-height:90px;font-size:13px;margin-bottom:9px}
+#ksAppRoot .ks-restore-box input{width:100%;border:1px solid #dce0e7;border-radius:10px;background:#fff;padding:11px;font-size:13px}
+#ksAppRoot .ks-bulk-box{margin:16px 0 0;border-top:1px solid #e5e8ec;padding-top:12px}
+#ksAppRoot .ks-bulk-box>summary{cursor:pointer;font-size:12px;color:#5d6675;font-weight:760}
+#ksAppRoot .ks-import-preview-list{margin:10px 0;display:grid;gap:8px;max-height:260px;overflow:auto}
+#ksAppRoot .ks-import-preview-row{border:1px solid #e7e9ee;background:#fff;border-radius:10px;padding:9px;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px);gap:6px;align-items:center}
+#ksAppRoot .ks-import-preview-row>span{font-size:11px;font-weight:800;color:#6d7786;overflow-wrap:anywhere}
+#ksAppRoot .ks-import-preview-row select{font-size:12px;padding:8px 24px 8px 8px;min-height:36px;margin:0}
+#ksAppRoot .ks-import-preview-row p{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#ksAppRoot #ksBulkConfirm{margin:6px 0 0}
+@media(max-width:600px){#ksAppRoot .ks-restore-box{padding:12px}#ksAppRoot .ks-import-preview-row{grid-template-columns:1fr}}
+
+#ksAppRoot .ks-backup-box{margin:12px 0 4px;border-top:1px solid #e4e8ed;padding-top:12px}
+#ksAppRoot .ks-backup-box>summary{cursor:pointer;font-weight:750;color:#596575;font-size:12px}
+#ksAppRoot .ks-backup-box label{margin-top:12px}
+#ksAppRoot .ks-backup-box input{display:block;width:100%;font-size:13px;margin:6px 0;padding:10px;border:1px solid #dce0e7;border-radius:9px;background:#fff}
+#ksAppRoot .ks-backup-box input[type="file"]{font-size:11px}

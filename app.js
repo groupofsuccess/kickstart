@@ -4,9 +4,15 @@
   const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const terms=s=>String(s==null?'':s).replace(/\bBA\b/g,'Agent').replace(/\bBL\b/g,'Leader');
   const linkify=s=>esc(s).replace(/\n/g,'<br>');
-  const sessionKey=()=>('RG_KICKSTART_V9_SAVED_'+String(window.KS_guardSession||'').slice(-16));
-  let storeKey='',library={modules:[],guides:[]},role='BA',tab='reply',active='';
-  let sessions=[],remember=false,pending=null,loading=false;
+  // Simpanan peranti kekal merentasi token Access Guard yang bertukar.
+  // Akses portal tetap hanya dibuka selepas Access Guard mengesahkan pengguna.
+  const LOCAL_ARCHIVE_KEY='RG_KICKSTART_DEVICE_CONVERSATIONS_V2';
+  const OLD_ARCHIVE_PREFIX='RG_KICKSTART_V9_SAVED_';
+  const MAX_LOCAL_SESSIONS=12;
+  const MAX_IMPORT_TURNS=80;
+
+  let library={modules:[],guides:[]},role='BA',tab='reply',active='';
+  let sessions=[],pending=null,loading=false,storageFailure=false,importPreview=[];
   // Pengekalan sesi: tiada mesej sebenar digantikan dengan cadangan yang belum dihantar.
   const MAX_SAVED_MESSAGES=80, CONTEXT_MAX_CHARS=32000, CONTEXT_HEAD=6;
   function contextFor(history){
@@ -57,9 +63,190 @@
   function showProgress(s){const el=$('ksProgress');el.textContent=s||'';el.hidden=!s;}
   function current(){return sessions.find(s=>s.id===active)||sessions[0];}
   function blank(){return {id:uid(),name:'Prospek '+(sessions.length+1),role,history:[],createdAt:Date.now()};}
-  function safeStorageGet(){try{return localStorage.getItem(storeKey);}catch(_){return null;}}
-  function persist(){if(!storeKey)return false;try{if(remember)localStorage.setItem(storeKey,JSON.stringify({v:1,role,active,sessions:sessions.slice(0,12).map(s=>({id:s.id,name:s.name,role:s.role,history:s.history.slice(-MAX_SAVED_MESSAGES),createdAt:s.createdAt}))}));else localStorage.removeItem(storeKey);return true;}catch(_){notice('Simpanan peranti tidak tersedia. Sesi kekal sementara halaman ini dibuka.',true);return false;}}
-  function hydrate(){if(!storeKey)return;try{const raw=safeStorageGet();if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&Array.isArray(o.sessions)&&o.sessions.length){sessions=o.sessions.filter(s=>s&&/^[a-f0-9]{16}$/.test(s.id)).slice(0,12).map(s=>({id:s.id,name:String(s.name||'Prospek').slice(0,60),role:s.role==='BL'?'BL':'BA',history:(Array.isArray(s.history)?s.history:[]).slice(-MAX_SAVED_MESSAGES).map(h=>({who:h.who==='agent'?'agent':'prospect',text:String(h.text||'').slice(0,1500),editedAt:Number(h.editedAt)||0,recordedAt:Number(h.recordedAt)||0})),createdAt:Number(s.createdAt)||Date.now()}));role=o.role==='BL'?'BL':'BA';active=sessions.some(s=>s.id===o.active)?o.active:sessions[0]?.id;remember=true;}}}catch(_){/* Jika data rosak, mulakan sesi sementara. */}}
+  function serializedArchive(){
+    return {v:2,updatedAt:Date.now(),role,active,sessions:sessions.slice(0,MAX_LOCAL_SESSIONS).map(s=>({
+      id:s.id,name:s.name,role:s.role,history:s.history.slice(-MAX_SAVED_MESSAGES),
+      createdAt:s.createdAt,draft:String(s.draft||'').slice(0,2800)
+    }))};
+  }
+  function normalizeArchive(o){
+    if(!o||![1,2].includes(o.v)||!Array.isArray(o.sessions))return null;
+    const list=o.sessions.filter(s=>s&&/^[a-f0-9]{16}$/.test(String(s.id||''))).slice(0,MAX_LOCAL_SESSIONS).map(s=>({
+      id:s.id,name:String(s.name||'Prospek').slice(0,60),role:s.role==='BL'?'BL':'BA',
+      history:(Array.isArray(s.history)?s.history:[]).slice(-MAX_SAVED_MESSAGES).filter(h=>h&&typeof h.text==='string'&&h.text.trim()).map(h=>({
+        who:h.who==='agent'?'agent':'prospect',text:String(h.text).slice(0,1500),
+        editedAt:Number(h.editedAt)||0,recordedAt:Number(h.recordedAt)||0
+      })),createdAt:Number(s.createdAt)||Date.now(),draft:String(s.draft||'').slice(0,2800)
+    }));
+    return {role:o.role==='BL'?'BL':'BA',active:String(o.active||''),sessions:list};
+  }
+  function persist(){
+    try{
+      // Auto-simpan setiap perubahan yang disahkan. Tiada kandungan dihantar ke Google Sheets.
+      const encoded=JSON.stringify(serializedArchive());
+      localStorage.setItem(LOCAL_ARCHIVE_KEY,encoded);
+      storageFailure=false;
+      if($('ksSaveState'))$('ksSaveState').textContent='Autosimpan aktif pada pelayar ini';
+      return true;
+    }catch(_){
+      storageFailure=true;
+      if($('ksSaveState'))$('ksSaveState').textContent='Simpanan pelayar gagal';
+      notice('Sejarah tidak dapat disimpan pada peranti. Semak ruang storan dan tetapan pelayar. Jangan tutup halaman sebelum membuat salinan.',true);
+      return false;
+    }
+  }
+  function hydrate(){
+    try{
+      // Data versi lama milik token yang MASIH aktif boleh dinaik taraf terus.
+      const currentLegacy=OLD_ARCHIVE_PREFIX+String(window.KS_guardSession||'').slice(-16);
+      const existing=localStorage.getItem(LOCAL_ARCHIVE_KEY);
+      const raw=existing||localStorage.getItem(currentLegacy);
+      if(raw){
+        const parsed=normalizeArchive(JSON.parse(raw));
+        if(parsed&&parsed.sessions.length){sessions=parsed.sessions;role=parsed.role;active=sessions.some(s=>s.id===parsed.active)?parsed.active:sessions[0].id;}
+      }
+    }catch(_){notice('Simpanan lama tidak dapat dibaca. Data sedia ada tidak dipadam.',true);}
+  }
+  function updateDraft(){const c=current();if(c)c.draft=$('ksMessage').value.slice(0,2800);persist();}
+  function restoreDraft(){const c=current();$('ksMessage').value=c?String(c.draft||''):'';}
+  function appendImportedTurn(who,value){
+    const c=current();if(!c)return false;
+    const text=String(value||'').trim();if(!text)return false;
+    c.history.push({who:who==='agent'?'agent':'prospect',text:text.slice(0,1500),recordedAt:Date.now(),imported:true});
+    c.history=c.history.slice(-MAX_SAVED_MESSAGES);
+    return true;
+  }
+  function addManualTurn(){
+    const who=$('ksManualWho').value,text=$('ksManualText').value.trim();
+    if(!text){notice('Tampal satu mesej WhatsApp dahulu.',true);return;}
+    if(pending&&!confirm('Cadangan yang belum selesai akan dibatalkan kerana sejarah berubah. Teruskan?'))return;
+    appendImportedTurn(who,text);pending=null;renderProposal();
+    $('ksManualText').value='';persist();renderHistory();
+    notice('Mesej lama ditambah terus ke sejarah. Tiada cadangan baharu dijana.');
+    $('ksManualText').focus();
+  }
+  // WhatsApp export: [07/12/2026, 10:05:00] Nama: Mesej
+  // atau 07/12/26, 10:05 - Nama: Mesej. Mesej bersambung kekal pada bubble sama.
+  function parseExportedChat(raw){
+    const result=[];let last=null;
+    const time=/^(?:\u200e|\u200f|\ufeff)*\[?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?\]?\s*(?:-|–|—)?\s*/i;
+    const labeled=/^(Saya|Anda|Me|Prospek|Pelanggan|Agent|Leader|Ejen)\s*:\s*(.+)$/i;
+    for(const line of String(raw||'').replace(/\r\n/g,'\n').split('\n')){
+      const l=line.trim();if(!l)continue;
+      const stamped=time.exec(l);
+      if(stamped){
+        const body=l.slice(stamped[0].length);
+        const split=body.match(/^([^:]{1,100}):\s*(.+)$/);
+        if(split&&split[2]){
+          last={speaker:split[1].trim(),text:split[2].trim(),who:'prospect'};
+          result.push(last);
+        }else{last=null;}// System notifications bukan mesej pengguna.
+      }else{
+        const match=labeled.exec(l);
+        if(match){last={speaker:match[1],text:match[2].trim(),who:'prospect'};result.push(last);}
+        else if(last){last.text+='\n'+line;}
+      }
+      if(result.length>MAX_IMPORT_TURNS*5)break;
+    }
+    return result.filter(x=>x.text).slice(-MAX_IMPORT_TURNS);
+  }
+  function previewImport(){
+    const raw=$('ksBulkText').value;
+    if(!raw.trim()){notice('Tampal transkrip WhatsApp dahulu.',true);return;}
+    const items=parseExportedChat(raw);
+    if(!items.length){notice('Format transkrip belum dapat dibaca. Gunakan format eksport WhatsApp atau tambah mesej satu persatu.',true);return;}
+    const self=$('ksSelfName').value.trim().toLowerCase();
+    importPreview=items.map(x=>({...x,who:/^(saya|anda|me|leader|agent|ejen)$/i.test(x.speaker)||(self&&x.speaker.toLowerCase()===self)?'agent':'prospect'}));
+    const host=$('ksBulkPreview');host.replaceChildren();
+    const label=document.createElement('p');label.className='ks-help';label.textContent=`Semak ${items.length} mesej dan siapa yang menghantarnya sebelum import. Tiada mesej akan dihantar untuk mendapatkan cadangan.`+(items.some(x=>x.text.length>1500)?' Mesej yang melebihi 1,500 aksara akan dipendekkan; semak semula selepas import.':'');host.appendChild(label);
+    const holder=document.createElement('div');holder.className='ks-import-preview-list';
+    importPreview.forEach((x,i)=>{
+      const row=document.createElement('div');row.className='ks-import-preview-row';
+      const speaker=document.createElement('span');speaker.textContent=x.speaker;row.appendChild(speaker);
+      const select=document.createElement('select');select.setAttribute('aria-label','Pengirim mesej '+(i+1));select.dataset.importIndex=i;
+      [['prospect','Prospek'],['agent','Saya / Leader']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.appendChild(o);});select.value=x.who;
+      select.addEventListener('change',()=>{importPreview[i].who=select.value;});row.appendChild(select);
+      const body=document.createElement('p');body.textContent=x.text.slice(0,250)+(x.text.length>250?'…':'');row.appendChild(body);holder.appendChild(row);
+    });host.appendChild(holder);
+    $('ksBulkConfirm').hidden=false;
+    $('ksBulkConfirm').textContent=`Import ${items.length} mesej ke sesi ini`;
+    notice('Pratonton disediakan. Sila semak pengirim sebelum import.');
+  }
+  function confirmBulkImport(){
+    const c=current();if(!c||!importPreview.length)return;
+    if(pending&&!confirm('Cadangan yang belum selesai akan dibatalkan kerana sejarah berubah. Teruskan?'))return;
+    if(!confirm(`Tambahkan ${importPreview.length} mesej lama ke sesi ${c.name}?\n\nMesej ini disimpan mengikut urutan eksport. Jika sejarah melebihi ${MAX_SAVED_MESSAGES}, mesej terawal akan keluar daripada had simpanan.`))return;
+    const count=importPreview.length;
+    for(const x of importPreview)appendImportedTurn(x.who,x.text);
+    pending=null;renderProposal();persist();renderHistory();
+    importPreview=[];$('ksBulkText').value='';$('ksBulkPreview').replaceChildren();$('ksBulkConfirm').hidden=true;
+    notice(`${count} mesej lama telah diimport. Sistem akan menggunakannya sebagai konteks dalam sesi ini.`);
+  }
+  function legacyCandidates(){
+    const list=[];
+    try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(OLD_ARCHIVE_PREFIX)){
+      try{const data=normalizeArchive(JSON.parse(localStorage.getItem(key)));if(data&&data.sessions.length)list.push({key,data});}catch(_){}
+    }}}catch(_){}
+    return list;
+  }
+  function recoverLegacy(){
+    const old=legacyCandidates();
+    if(!old.length){notice('Tiada arkib sesi lama yang pernah disimpan ditemui dalam pelayar ini. Sejarah yang tidak pernah disimpan tidak dapat dipulihkan.',true);return;}
+    if(!confirm(`Ditemui ${old.length} simpanan lama pada profil pelayar ini.\n\nPemulihan hanya patut dibuat pada peranti dan profil pelayar sendiri. Arkib lama tidak mempunyai pengesahan identiti kekal.\n\nAdakah ini pelayar peribadi anda dan anda mahu memulihkan sesi yang mungkin milik anda?`))return;
+    let added=0;
+    for(const block of old)for(const oldSession of block.data.sessions){
+      if(!sessions.some(s=>s.id===oldSession.id)&&sessions.length<MAX_LOCAL_SESSIONS){sessions.push(oldSession);added++;}
+    }
+    if(!added){notice('Tiada sesi baharu untuk ditambahkan, atau had maksimum sesi telah dicapai. Arkib lama tidak dipadam.');return;}
+    if(!persist()){sessions=sessions.slice(0,-added);notice('Pemulihan tidak dapat disimpan. Arkib lama kekal.',true);return;}
+    renderSessions();notice(`${added} sesi lama ditambah. Arkib asal tidak dipadam.`);
+  }
+  function encodeB64(bytes){let result='';for(const x of bytes)result+=String.fromCharCode(x);return btoa(result);}
+  function decodeB64(text){return Uint8Array.from(atob(String(text||'')),c=>c.charCodeAt(0));}
+  async function backupKey(password,salt){
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function exportBackup(){
+    const password=$('ksBackupPassword').value;
+    if(password.length<8){notice('Gunakan kata laluan sandaran sekurang-kurangnya 8 aksara.',true);return;}
+    if(!crypto.subtle){notice('Pelayar ini tidak menyokong sandaran dilindungi kata laluan.',true);return;}
+    const button=$('ksExportBackup');button.disabled=true;
+    try{
+      const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));
+      const key=await backupKey(password,salt);
+      const plaintext=new TextEncoder().encode(JSON.stringify(serializedArchive()));
+      const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plaintext);
+      const wrapped={format:'KS_LOCAL_BACKUP',v:1,cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:200000,
+        salt:encodeB64(salt),iv:encodeB64(iv),data:encodeB64(new Uint8Array(ciphertext))};
+      const blob=new Blob([JSON.stringify(wrapped)],{type:'application/json'});const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='Sales-KickStart-sandaran-peribadi.json';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),15000);
+      notice('Fail sandaran telah disediakan. Simpan sendiri bersama kata laluan yang anda ingat.');
+    }catch(_){notice('Sandaran tidak dapat disediakan. Cuba pelayar yang menyokong penyulitan.',true);}
+    finally{button.disabled=false;}
+  }
+  async function importBackup(){
+    const file=$('ksBackupFile').files?.[0],password=$('ksBackupPassword').value;
+    if(!file){notice('Pilih fail sandaran dahulu.',true);return;}
+    if(!password){notice('Masukkan kata laluan sandaran.',true);return;}
+    if(file.size>6*1024*1024){notice('Fail sandaran terlalu besar untuk diperiksa.',true);return;}
+    try{
+      const payload=JSON.parse(await file.text());
+      if(payload?.format!=='KS_LOCAL_BACKUP'||payload.v!==1||payload.cipher!=='AES-256-GCM'||payload.iterations!==200000)throw Error('format');
+      const key=await backupKey(password,decodeB64(payload.salt));
+      const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:decodeB64(payload.iv)},key,decodeB64(payload.data));
+      const result=normalizeArchive(JSON.parse(new TextDecoder().decode(decrypted)));
+      if(!result?.sessions?.length)throw Error('empty');
+      const available=Math.max(0,MAX_LOCAL_SESSIONS-sessions.length);
+      const toAdd=result.sessions.filter(x=>!sessions.some(s=>s.id===x.id)).slice(0,available);
+      if(!toAdd.length){notice('Tiada sesi baharu untuk dipulihkan. Arkib semasa tidak diubah.');return;}
+      if(!confirm(`Pulihkan ${toAdd.length} sesi daripada fail ini ke pelayar semasa? Sesi yang sudah ada akan dikekalkan.`))return;
+      sessions.push(...toAdd);
+      if(!persist()){sessions.splice(-toAdd.length);return;}
+      renderSessions();notice(`${toAdd.length} sesi telah dipulihkan daripada sandaran peribadi.`);
+    }catch(_){notice('Sandaran tidak dapat dibuka. Semak fail dan kata laluan. Tiada sesi semasa dipadam.',true);}
+  }
   function sessionSelect(){const el=$('ksSession');el.replaceChildren();sessions.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});el.value=active;el.title='Setiap prospek mempunyai konteks berasingan.';}
   function roleRender(){$('ksBA').classList.toggle('selected',role==='BA');$('ksBL').classList.toggle('selected',role==='BL');$('ksBA').setAttribute('aria-pressed',role==='BA'?'true':'false');$('ksBL').setAttribute('aria-pressed',role==='BL'?'true':'false');}
   // Sejarah mencerminkan mesej sebenar, bukan cadangan yang belum dihantar.
@@ -134,7 +321,7 @@
       $('ksSent').addEventListener('click',()=>{
         const actual=$('ksActualReply').value.trim();if(!actual){notice('Tampal atau tulis mesej sebenar yang dihantar dahulu.',true);$('ksActualReply').focus();return;}
         if(!confirmActual(actual))return;
-        saveOutgoing(actual);pending=null;$('ksMessage').value='';persist();renderProposal();renderHistory();
+        saveOutgoing(actual);pending=null;$('ksMessage').value='';const cDone=current();if(cDone)cDone.draft='';persist();renderProposal();renderHistory();
         notice('Mesej sebenar telah direkodkan. Balasan seterusnya akan menyambung sesi ini.');$('ksMessage').focus();
       });
     }else{
@@ -157,13 +344,13 @@
         const actual=$('ksActualPart'+i).value.trim();if(!actual){notice('Tulis mesej sebenar yang dihantar dahulu.',true);return;}
         if(!confirmActual(actual))return;
         saveOutgoing(actual);pending.partStatus[i]='sent';persist();renderHistory();
-        if(pending.partStatus.every(Boolean)){pending=null;$('ksMessage').value='';renderProposal();notice('Semua mesej yang dihantar sudah direkodkan.');$('ksMessage').focus();}
+        if(pending.partStatus.every(Boolean)){pending=null;$('ksMessage').value='';const cDone=current();if(cDone)cDone.draft='';persist();renderProposal();notice('Semua mesej yang dihantar sudah direkodkan.');$('ksMessage').focus();}
         else{renderProposal();notice('Mesej '+(i+1)+' direkodkan. Teruskan hanya jika mesej berikutnya benar-benar dihantar.');}
       }));
       el.querySelectorAll('[data-part-skip]').forEach(b=>b.addEventListener('click',()=>{
         const i=Number(b.dataset.partSkip);if(i!==nextIndex){notice('Selesaikan mesej sebelumnya dahulu.',true);return;}
         pending.partStatus[i]='skipped';
-        if(pending.partStatus.every(Boolean)){pending=null;$('ksMessage').value='';renderProposal();notice('Cadangan selesai. Hanya mesej yang disahkan dihantar direkodkan.');}
+        if(pending.partStatus.every(Boolean)){pending=null;$('ksMessage').value='';const cDone=current();if(cDone)cDone.draft='';persist();renderProposal();notice('Cadangan selesai. Hanya mesej yang disahkan dihantar direkodkan.');}
         else{renderProposal();notice('Mesej '+(i+1)+' tidak direkodkan kerana tidak dihantar.');}
       }));
     }
@@ -208,12 +395,12 @@
     c.history=c.history.slice(-MAX_SAVED_MESSAGES);
   }
   async function copyText(text){try{await navigator.clipboard.writeText(text);notice('Balasan telah disalin. Semak sebelum dihantar dalam WhatsApp.');}catch(_){const el=document.createElement('textarea');el.value=text;document.body.appendChild(el);el.select();try{document.execCommand('copy');notice('Balasan telah disalin.');}catch(_){notice('Pelayar tidak membenarkan salinan automatik. Sila salin teks secara manual.',true);}el.remove();}}
-  function renderSessions(){sessionSelect();$('ksSave').checked=remember;renderHistory();renderProposal();roleRender();}
-  function setRole(next){if(next===role)return;if(pending&&!confirm('Cadangan yang belum dihantar akan dibuang apabila menukar peranan. Teruskan?'))return;role=next;pending=null;const c=current();if(c&&c.history.length){const n=blank();n.role=role;sessions.unshift(n);active=n.id;}else if(c)c.role=role;persist();renderSessions();renderExampleList();}
+  function renderSessions(){sessionSelect();renderHistory();renderProposal();roleRender();if($('ksSaveState'))$('ksSaveState').textContent=storageFailure?'Simpanan pelayar gagal':'Autosimpan aktif pada pelayar ini';}
+  function setRole(next){if(next===role)return;if(pending&&!confirm('Cadangan yang belum dihantar akan dibuang apabila menukar peranan. Teruskan?'))return;const old=current();if(old)old.draft=$('ksMessage').value.slice(0,2800);role=next;pending=null;const c=current();if(c&&c.history.length){if(sessions.length>=MAX_LOCAL_SESSIONS){role=c.role;notice('Had 12 sesi telah dicapai. Padam sesi tidak diperlukan atau buat sandaran sendiri sebelum menambah sesi.',true);return;}const n=blank();n.role=role;sessions.unshift(n);active=n.id;}else if(c)c.role=role;persist();renderSessions();restoreDraft();renderExampleList();}
   function setTab(next){tab=next;for(const x of ['reply','examples']){$('ksTab_'+x).classList.toggle('on',x===next);$('ksTab_'+x).setAttribute('aria-selected',x===next?'true':'false');$('ksPanel_'+x).hidden=x!==next;}}
-  function newSession(){if(pending&&!confirm('Cadangan belum disahkan hantar. Mulakan sesi baharu?'))return;const c=blank();sessions.unshift(c);sessions=sessions.slice(0,12);active=c.id;pending=null;$('ksMessage').value='';persist();renderSessions();notice('Sesi baharu dibuat untuk prospek yang berbeza.');}
+  function newSession(){if(sessions.length>=MAX_LOCAL_SESSIONS){notice('Had 12 sesi telah dicapai. Simpan sandaran sendiri dan padam sesi tidak diperlukan sebelum menambah sesi baharu.',true);return;}if(pending&&!confirm('Cadangan belum disahkan hantar. Mulakan sesi baharu?'))return;const previous=current();if(previous)previous.draft=$('ksMessage').value.slice(0,2800);const c=blank();sessions.unshift(c);active=c.id;pending=null;$('ksMessage').value='';persist();renderSessions();notice('Sesi baharu dibuat untuk prospek yang berbeza.');}
   function rename(){const c=current();if(!c)return;const newName=prompt('Nama ringkas sesi (elakkan nama penuh/telefon pelanggan):',c.name);if(newName==null)return;c.name=String(newName).trim().slice(0,60)||c.name;persist();sessionSelect();}
-  function removeSession(){if(!confirm('Padam sesi ini daripada Kick-Start pada peranti ini?'))return;sessions=sessions.filter(s=>s.id!==active);if(!sessions.length)sessions=[blank()];active=sessions[0].id;pending=null;$('ksMessage').value='';persist();renderSessions();notice('Sesi dipadam.');}
+  function removeSession(){if(!confirm('Padam sesi ini daripada Kick-Start pada peranti ini?'))return;sessions=sessions.filter(s=>s.id!==active);if(!sessions.length)sessions=[blank()];active=sessions[0].id;pending=null;restoreDraft();persist();renderSessions();notice('Sesi dipadam.');}
   function isWorkQuestion(raw){
     const m=String(raw||'').trim().toLowerCase();
     // Sengaja ketat: jangan tersalah klasifikasi mesej pelanggan biasa sebagai soalan dalaman.
@@ -308,7 +495,7 @@
     $('ksTryExample').addEventListener('click',()=>{
       if(pending&&!confirm('Cadangan yang belum direkodkan akan dibuang jika menggantikan mesej semasa. Teruskan?'))return;
       const first=example.turns.find(t=>t.who==='prospect');if(!first)return;
-      pending=null;renderProposal();$('ksMessage').value=first.text;setTab('reply');
+      pending=null;renderProposal();$('ksMessage').value=first.text;updateDraft();setTab('reply');
       $('ksMessage').focus();$('ksMessage').scrollIntoView({behavior:'smooth',block:'center'});
       notice('Mesej contoh telah dimasukkan. Sesuaikan dengan situasi sebenar sebelum mendapatkan respons.');
     });
@@ -317,16 +504,24 @@
     $('ksBA').addEventListener('click',()=>setRole('BA'));$('ksBL').addEventListener('click',()=>setRole('BL'));
     $('ksTab_reply').addEventListener('click',()=>setTab('reply'));$('ksTab_examples').addEventListener('click',()=>setTab('examples'));
     $('ksGenerate').addEventListener('click',generate);$('ksNew').addEventListener('click',newSession);$('ksRename').addEventListener('click',rename);$('ksDelete').addEventListener('click',removeSession);
-    $('ksSession').addEventListener('change',e=>{active=e.target.value;pending=null;role=current().role;persist();renderSessions();renderExampleList();notice('Sesi prospek telah ditukar.');});
-    $('ksSave').addEventListener('change',e=>{remember=!!e.target.checked;persist();notice(remember?'Sejarah disimpan dalam pelayar peranti ini dan tidak disegerakkan antara peranti.':'Simpanan peranti telah dimatikan; salinan yang disimpan dalam pelayar dipadam.');});
+    $('ksSession').addEventListener('change',e=>{const old=current();if(old)old.draft=$('ksMessage').value.slice(0,2800);active=e.target.value;pending=null;role=current().role;persist();renderSessions();restoreDraft();renderExampleList();notice('Sesi prospek telah ditukar.');});
+    $('ksManualAdd').addEventListener('click',addManualTurn);
+    $('ksBulkParse').addEventListener('click',previewImport);
+    $('ksBulkConfirm').addEventListener('click',confirmBulkImport);
+    $('ksRecoverOld').addEventListener('click',recoverLegacy);
+    $('ksExportBackup').addEventListener('click',exportBackup);
+    $('ksImportBackup').addEventListener('click',importBackup);
+    let draftTimer=null;
+    $('ksMessage').addEventListener('input',()=>{clearTimeout(draftTimer);draftTimer=setTimeout(updateDraft,200);});
+    window.addEventListener('pagehide',()=>{clearTimeout(draftTimer);const c=current();if(c)c.draft=$('ksMessage').value.slice(0,2800);persist();});
     $('ksMessage').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();generate();}});
     $('ksPrivacy').addEventListener('click',()=>{$('ksPrivacyPanel').hidden=!$('ksPrivacyPanel').hidden;});
-    document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{$('ksMessage').value=b.dataset.sample;$('ksMessage').focus();setTab('reply');}));
+    document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{$('ksMessage').value=b.dataset.sample;updateDraft();$('ksMessage').focus();setTab('reply');}));
   }
   let started=false;
   window.KS_boot=async prefetched=>{
-    if(started)return;started=true;storeKey=sessionKey();hydrate();if(!sessions.length){const c=blank();sessions=[c];active=c.id;}
-    wire();renderSessions();renderExampleList();setTab('reply');
+    if(started)return;started=true;hydrate();if(!sessions.length){const c=blank();sessions=[c];active=c.id;}
+    wire();renderSessions();restoreDraft();renderExampleList();setTab('reply');persist();
     $('ksAppRoot').classList.remove('ks-loading');
     // Rujukan teknikal diproses di backend mengikut pertanyaan.
   };
