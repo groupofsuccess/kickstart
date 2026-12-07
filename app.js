@@ -58,7 +58,7 @@
   function current(){return sessions.find(s=>s.id===active)||sessions[0];}
   function blank(){return {id:uid(),name:'Prospek '+(sessions.length+1),role,history:[],createdAt:Date.now()};}
   function safeStorageGet(){try{return localStorage.getItem(storeKey);}catch(_){return null;}}
-  function persist(){if(!storeKey)return;try{if(remember)localStorage.setItem(storeKey,JSON.stringify({v:1,role,active,sessions:sessions.slice(0,12).map(s=>({id:s.id,name:s.name,role:s.role,history:s.history.slice(-MAX_SAVED_MESSAGES),createdAt:s.createdAt}))}));else localStorage.removeItem(storeKey);}catch(_){notice('Simpanan peranti tidak tersedia. Sesi kekal sementara halaman ini dibuka.',true);}}
+  function persist(){if(!storeKey)return false;try{if(remember)localStorage.setItem(storeKey,JSON.stringify({v:1,role,active,sessions:sessions.slice(0,12).map(s=>({id:s.id,name:s.name,role:s.role,history:s.history.slice(-MAX_SAVED_MESSAGES),createdAt:s.createdAt}))}));else localStorage.removeItem(storeKey);return true;}catch(_){notice('Simpanan peranti tidak tersedia. Sesi kekal sementara halaman ini dibuka.',true);return false;}}
   function hydrate(){if(!storeKey)return;try{const raw=safeStorageGet();if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&Array.isArray(o.sessions)&&o.sessions.length){sessions=o.sessions.filter(s=>s&&/^[a-f0-9]{16}$/.test(s.id)).slice(0,12).map(s=>({id:s.id,name:String(s.name||'Prospek').slice(0,60),role:s.role==='BL'?'BL':'BA',history:(Array.isArray(s.history)?s.history:[]).slice(-MAX_SAVED_MESSAGES).map(h=>({who:h.who==='agent'?'agent':'prospect',text:String(h.text||'').slice(0,1500),editedAt:Number(h.editedAt)||0,recordedAt:Number(h.recordedAt)||0})),createdAt:Number(s.createdAt)||Date.now()}));role=o.role==='BL'?'BL':'BA';active=sessions.some(s=>s.id===o.active)?o.active:sessions[0]?.id;remember=true;}}}catch(_){/* Jika data rosak, mulakan sesi sementara. */}}
   function sessionSelect(){const el=$('ksSession');el.replaceChildren();sessions.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});el.value=active;el.title='Setiap prospek mempunyai konteks berasingan.';}
   function roleRender(){$('ksBA').classList.toggle('selected',role==='BA');$('ksBL').classList.toggle('selected',role==='BL');$('ksBA').setAttribute('aria-pressed',role==='BA'?'true':'false');$('ksBL').setAttribute('aria-pressed',role==='BL'?'true':'false');}
@@ -68,10 +68,25 @@
     const offset=0,h=all;
     if(!h.length){el.innerHTML='<p class="ks-quiet">Belum ada mesej direkodkan. Cadangan belum dianggap dihantar sehingga anda mengesahkan teks sebenar.</p>';return;}
     el.innerHTML=h.map((x,i)=>`<div class="ks-chat ${x.who==='agent'?'mine':'theirs'}" data-history-index="${offset+i}">
-      <div class="ks-chat-meta"><span>${x.who==='agent'?'Anda hantar':'Mesej diterima'}</span><button type="button" class="ks-inline-edit" data-edit-message="${offset+i}" aria-label="Ubah mesej ini">Ubah</button></div>
+      <div class="ks-chat-meta"><span>${x.who==='agent'?'Anda hantar':'Mesej diterima'}</span><div class="ks-chat-actions"><button type="button" class="ks-inline-edit" data-edit-message="${offset+i}" aria-label="Ubah mesej ini">Ubah</button><button type="button" class="ks-inline-delete" data-delete-message="${offset+i}" aria-label="Padam mesej ini daripada sejarah">Padam</button></div></div>
       <p>${linkify(x.text)}</p>${x.editedAt?'<small class="ks-edited">Teks telah dibetulkan</small>':''}
     </div>`).join('');
     el.querySelectorAll('[data-edit-message]').forEach(b=>b.addEventListener('click',()=>editHistory(Number(b.dataset.editMessage))));
+    el.querySelectorAll('[data-delete-message]').forEach(b=>b.addEventListener('click',()=>deleteHistoryMessage(Number(b.dataset.deleteMessage))));
+  }
+  function deleteHistoryMessage(index){
+    const c=current();
+    if(!c||!Number.isInteger(index)||index<0||index>=c.history.length)return;
+    const item=c.history[index];
+    const warning='Padam mesej '+(item.who==='agent'?'yang anda hantar':'yang diterima')+' ini daripada sejarah Kick-Start?\n\nMesej di WhatsApp tidak akan terpadam.'+
+      (pending&&pending.sessionId===c.id?'\n\nCadangan yang belum selesai direkodkan juga akan dibatalkan.':'');
+    if(!confirm(warning))return;
+    c.history.splice(index,1);
+    // Cadangan yang dijana sebelum pembetulan sejarah tidak lagi boleh dianggap sah.
+    if(pending&&pending.sessionId===c.id){pending=null;renderProposal();}
+    persist();
+    renderHistory();
+    notice('Mesej dipadam daripada sejarah sesi ini. Cadangan seterusnya akan menggunakan kronologi yang dikemas kini.');
   }
   function editHistory(index){
     const c=current(),item=c&&c.history[index];if(!item)return;
@@ -214,7 +229,7 @@
         actualReply:kind==='internal'?'':terms(r.reply||'').slice(0,1500),actualParts:null,partStatus:null,internal:kind==='internal'};
       renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){showProgress('');const msg=String(err&&err.message||'Tidak dapat menjana balasan.');notice(msg,true);if(/^RG Access Guard:/i.test(msg)&&typeof window.KS_accessDenied==='function')window.KS_accessDenied(msg);}
-    finally{loading=false;$('ksGenerate').disabled=false;$('ksGenerate').textContent='Cadangkan Balasan';}
+    finally{showProgress('');loading=false;$('ksGenerate').disabled=false;$('ksGenerate').textContent='Cadangkan Balasan';}
   }
   // Setiap tahap dipaparkan dalam bahasa Melayu sahaja, sebagai penerangan praktikal.
   const PHASES={

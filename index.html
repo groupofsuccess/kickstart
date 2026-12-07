@@ -22,7 +22,7 @@
     @media(prefers-reduced-motion:reduce){.ks-first-track::after{animation:none;width:100%}}
   </style>
   <!-- Loading CSS in the head avoids a flash of unstyled content. -->
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app.css?v=20261207-delete1">
   <script>
   // Presentation-only: remove the first-paint cover after all blocking styles and
   // synchronous scripts have been parsed. Does not read or change Guard sessions.
@@ -303,7 +303,7 @@ body{font-size:16px;line-height:1.62}
     <div class="ks-context" aria-label="Pilih peranan"><div class="ks-roles"><button type="button" class="ks-role" id="ksBA" aria-pressed="true">Business Agent</button><button type="button" class="ks-role" id="ksBL" aria-pressed="false">Business Leader</button></div></div>
     <nav class="ks-tabs" aria-label="Fungsi utama"><button type="button" id="ksTab_reply" class="ks-tab on" role="tab" aria-selected="true">Balas Sekarang</button><button type="button" id="ksTab_examples" class="ks-tab" role="tab" aria-selected="false">Contoh A–Z</button></nav>
     <section id="ksPanel_reply" role="tabpanel">
-      <article class="ks-card"><span class="ks-label">PERBUALAN PROSPEK</span><h2>Sambung sesi yang sama</h2><p class="ks-help">Satu sesi untuk satu prospek. Mesej prospek direkod apabila cadangan berjaya diperoleh. Hanya mesej yang benar-benar dihantar akan direkod sebagai balasan anda. Sejarah boleh dibetulkan melalui Ubah.</p>
+      <article class="ks-card"><span class="ks-label">PERBUALAN PROSPEK</span><h2>Sambung sesi yang sama</h2><p class="ks-help">Satu sesi untuk satu prospek. Mesej prospek direkod apabila cadangan berjaya diperoleh. Hanya mesej yang benar-benar dihantar akan direkod sebagai balasan anda. Mesej yang tersalah rekod boleh dibetulkan melalui Ubah atau dibuang satu per satu melalui Padam.</p>
         <div class="ks-session-controls"><select id="ksSession" aria-label="Pilih sesi prospek"></select><button type="button" id="ksNew" class="ks-btn ks-outline">+ Sesi baharu</button><button type="button" id="ksRename" class="ks-btn ks-minor" title="Namakan sesi">Namakan</button><button type="button" id="ksDelete" class="ks-btn ks-minor" title="Padam sesi">Padam</button></div>
         <label class="ks-check"><input type="checkbox" id="ksSave"> Simpan sesi pada peranti ini (pilihan)</label>
         <button type="button" id="ksPrivacy" class="ks-privacy-toggle">Privasi & simpanan perbualan</button>
@@ -359,7 +359,7 @@ body{font-size:16px;line-height:1.62}
 
 </script>
 <script src="./scenarios.js"></script>
-<script src="./app.js"></script>
+<script src="./app.js?v=20261207-delete1"></script>
 <script>
 (()=>{'use strict';
  const KEY='RG_ACCESS_KICKSTART_SESSION_V1';

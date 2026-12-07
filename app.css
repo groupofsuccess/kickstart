@@ -119,8 +119,12 @@
 @media(max-width:380px){#ksAppRoot .ks-brand-text strong{font-size:18px}#ksAppRoot .ks-brand-text span{font-size:10.5px}}
 
 /* Rekod mesej sebenar dan pembelajaran bantahan pelanggan. */
-#ksAppRoot .ks-chat-meta{display:flex;gap:12px;justify-content:space-between;align-items:center;min-width:0}
-#ksAppRoot .ks-inline-edit{background:transparent;border:0;color:#9e2347;font-size:11px;font-weight:760;padding:3px 0 3px 9px;text-decoration:underline;text-underline-offset:2px}
+#ksAppRoot .ks-chat-meta{display:flex;gap:6px 12px;justify-content:space-between;align-items:center;min-width:0;flex-wrap:wrap}
+#ksAppRoot .ks-chat-actions{display:flex;align-items:center;gap:13px;flex-shrink:0;margin-left:auto}
+#ksAppRoot .ks-inline-edit,#ksAppRoot .ks-inline-delete{background:transparent;border:0;font-size:11px;font-weight:760;padding:6px 1px;min-height:28px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
+#ksAppRoot .ks-inline-edit{color:#9e2347}
+#ksAppRoot .ks-inline-delete{color:#777c86}
+#ksAppRoot .ks-inline-delete:hover,#ksAppRoot .ks-inline-delete:focus-visible{color:#a72048}
 #ksAppRoot .ks-edited{display:block;font-size:10px;color:#7a8690;margin-top:6px}
 #ksAppRoot .ks-edit-history{min-height:88px;font-size:13px;background:white;padding:11px;border-radius:10px;margin:5px 0}
 #ksAppRoot .ks-actual-box{border:1px solid #e2e7e9;background:#fbfcfd;border-radius:14px;padding:15px;margin:18px 0 2px}
