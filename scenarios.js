@@ -1,4 +1,4 @@
-/* Sales Kick-Start — Ammar Conversation Architecture (ACA-1).
+/* Sales Kick-Start — Ammar Conversation Architecture (ACA-3).
  * Dialog berdasarkan prinsip yang diluluskan: respons khusus, natural dan kronologi bersambung.
  * Bukan transkrip pelanggan sebenar atau SOP rasmi mana-mana perniagaan.
  * Semua pautan/harga teknikal kekal penanda [..], bukan nilai rekaan.
@@ -233,19 +233,41 @@ window.KS_EXAMPLES = [
     "turns": [
       {
         "who": "action",
-        "text": "Situasi: Leader menerima mesej daripada Amir yang berminat menyertai pasukan. Satu perbualan yang sama diteruskan daripada calon, pendaftaran, orientasi, bimbingan hingga jualan pertama.",
+        "text": "Situasi: Seorang calon menghubungi Leader selepas melihat perkongsian peluang ejen, tetapi belum memperkenalkan diri. Satu perbualan yang sama diteruskan daripada perkenalan hingga Agent menyelesaikan jualan pertamanya.",
         "stage": "approach"
       },
       {
         "who": "prospect",
-        "text": "Assalamualaikum. Saya Amir. Nampak perkongsian peluang menjadi ejen. Kalau saya baru nak cuba, boleh ke?",
+        "text": "Assalamualaikum, saya berminat nak tahu lebih lanjut tentang peluang menjadi ejen bersama team. Kalau saya baru nak cuba, boleh ke?",
         "stage": "approach"
       },
       {
         "who": "agent",
-        "text": "Waalaikumussalam, Amir! 😊 Boleh sangat.\n\nCuma sebelum saya explain lebih jauh, Amir sekarang tengah cari pendapatan tambahan atau memang nak cuba bina kerjaya dalam bidang sales?",
+        "text": "Waalaikumussalam! Boleh sangat 😊\n\nSebelum tu, boleh saya tahu nama? Senang saya nak panggil nanti.",
+        "stage": "approach",
+        "note": "Calon belum beritahu namanya. Sambut minat dulu dan minta nama, bukan terus melompat kepada pengalaman jualan."
+      },
+      {
+        "who": "prospect",
+        "text": "Nama saya Amir.",
+        "stage": "rapport"
+      },
+      {
+        "who": "agent",
+        "text": "Okay Amir, salam kenal! 😊\n\nOh ya, Amir jumpa perkongsian peluang ni dekat mana?",
         "stage": "rapport",
-        "note": "Kenali tujuan calon sebelum menerangkan peluang. Jangan terus menjual atau memaksa pendaftaran."
+        "note": "Nama sudah diketahui. Tanya sumber lead hanya jika calon belum menyebutnya."
+      },
+      {
+        "who": "prospect",
+        "text": "Saya nampak dekat Threads.",
+        "stage": "rapport"
+      },
+      {
+        "who": "agent",
+        "text": "Oh, daripada Threads rupanya. 😊\n\nAmir sekarang tengah cari pendapatan tambahan atau memang nak cuba bina kerjaya dalam bidang sales?",
+        "stage": "discovery",
+        "note": "Selepas nama dan sumber lead diketahui, fahami tujuan sebenar calon. Jangan tanya semula maklumat yang sudah ada."
       },
       {
         "who": "prospect",
