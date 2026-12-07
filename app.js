@@ -7,6 +7,29 @@
   const sessionKey=()=>('RG_KICKSTART_V9_SAVED_'+String(window.KS_guardSession||'').slice(-16));
   let storeKey='',library={modules:[],guides:[]},role='BA',tab='reply',active='';
   let sessions=[],remember=false,pending=null,loading=false;
+  // Pengekalan sesi: tiada mesej sebenar digantikan dengan cadangan yang belum dihantar.
+  const MAX_SAVED_MESSAGES=80, CONTEXT_MAX_CHARS=32000, CONTEXT_HEAD=6;
+  function contextFor(history){
+    const all=Array.isArray(history)?history:[];
+    const chosen=[],head=Math.min(CONTEXT_HEAD,all.length);
+    let budget=CONTEXT_MAX_CHARS;
+    // Maklumat awal seperti nama/sumber perkenalan kekal, walaupun chat panjang.
+    for(let i=0;i<head;i++){
+      const x=all[i];if(!x||!x.text)continue;
+      const text=String(x.text).slice(0,1200);const cost=text.length+40;
+      if(cost<=budget){chosen.push({index:i,who:x.who,text});budget-=cost;}
+    }
+    // Beri keutamaan kepada mesej paling baharu; sejarah penuh kekal pada peranti.
+    const latest=[];
+    for(let i=all.length-1;i>=head;i--){
+      const x=all[i];if(!x||!x.text)continue;
+      const text=String(x.text).slice(0,1200);const cost=text.length+40;
+      if(cost>budget)break;
+      latest.push({index:i,who:x.who,text});budget-=cost;
+    }
+    const items=[...chosen,...latest.reverse()].sort((a,b)=>a.index-b.index);
+    return {history:items.map(({who,text})=>({who,text})),total:all.length,omitted:all.length-items.length};
+  }
   const sourceExamples=Array.isArray(window.KS_EXAMPLES)?window.KS_EXAMPLES:[];
   const sourceBranches=Array.isArray(window.KS_BRANCHES)?window.KS_BRANCHES:[];
   function uid(){const b=new Uint8Array(8);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
@@ -15,14 +38,14 @@
   function current(){return sessions.find(s=>s.id===active)||sessions[0];}
   function blank(){return {id:uid(),name:'Prospek '+(sessions.length+1),role,history:[],createdAt:Date.now()};}
   function safeStorageGet(){try{return localStorage.getItem(storeKey);}catch(_){return null;}}
-  function persist(){if(!storeKey)return;try{if(remember)localStorage.setItem(storeKey,JSON.stringify({v:1,role,active,sessions:sessions.slice(0,12).map(s=>({id:s.id,name:s.name,role:s.role,history:s.history.slice(-18),createdAt:s.createdAt}))}));else localStorage.removeItem(storeKey);}catch(_){notice('Simpanan peranti tidak tersedia. Sesi kekal sementara halaman ini dibuka.',true);}}
-  function hydrate(){if(!storeKey)return;try{const raw=safeStorageGet();if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&Array.isArray(o.sessions)&&o.sessions.length){sessions=o.sessions.filter(s=>s&&/^[a-f0-9]{16}$/.test(s.id)).slice(0,12).map(s=>({id:s.id,name:String(s.name||'Prospek').slice(0,60),role:s.role==='BL'?'BL':'BA',history:(Array.isArray(s.history)?s.history:[]).slice(-18).map(h=>({who:h.who==='agent'?'agent':'prospect',text:String(h.text||'').slice(0,1500),editedAt:Number(h.editedAt)||0,recordedAt:Number(h.recordedAt)||0})),createdAt:Number(s.createdAt)||Date.now()}));role=o.role==='BL'?'BL':'BA';active=sessions.some(s=>s.id===o.active)?o.active:sessions[0]?.id;remember=true;}}}catch(_){/* Jika data rosak, mulakan sesi sementara. */}}
+  function persist(){if(!storeKey)return;try{if(remember)localStorage.setItem(storeKey,JSON.stringify({v:1,role,active,sessions:sessions.slice(0,12).map(s=>({id:s.id,name:s.name,role:s.role,history:s.history.slice(-MAX_SAVED_MESSAGES),createdAt:s.createdAt}))}));else localStorage.removeItem(storeKey);}catch(_){notice('Simpanan peranti tidak tersedia. Sesi kekal sementara halaman ini dibuka.',true);}}
+  function hydrate(){if(!storeKey)return;try{const raw=safeStorageGet();if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&Array.isArray(o.sessions)&&o.sessions.length){sessions=o.sessions.filter(s=>s&&/^[a-f0-9]{16}$/.test(s.id)).slice(0,12).map(s=>({id:s.id,name:String(s.name||'Prospek').slice(0,60),role:s.role==='BL'?'BL':'BA',history:(Array.isArray(s.history)?s.history:[]).slice(-MAX_SAVED_MESSAGES).map(h=>({who:h.who==='agent'?'agent':'prospect',text:String(h.text||'').slice(0,1500),editedAt:Number(h.editedAt)||0,recordedAt:Number(h.recordedAt)||0})),createdAt:Number(s.createdAt)||Date.now()}));role=o.role==='BL'?'BL':'BA';active=sessions.some(s=>s.id===o.active)?o.active:sessions[0]?.id;remember=true;}}}catch(_){/* Jika data rosak, mulakan sesi sementara. */}}
   function sessionSelect(){const el=$('ksSession');el.replaceChildren();sessions.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});el.value=active;el.title='Setiap prospek mempunyai konteks berasingan.';}
   function roleRender(){$('ksBA').classList.toggle('selected',role==='BA');$('ksBL').classList.toggle('selected',role==='BL');$('ksBA').setAttribute('aria-pressed',role==='BA'?'true':'false');$('ksBL').setAttribute('aria-pressed',role==='BL'?'true':'false');}
   // Sejarah mencerminkan mesej sebenar, bukan cadangan yang belum dihantar.
   function renderHistory(){
     const el=$('ksHistory'),c=current(),all=c&&c.history||[];
-    const offset=Math.max(0,all.length-18),h=all.slice(offset);
+    const offset=0,h=all;
     if(!h.length){el.innerHTML='<p class="ks-quiet">Belum ada mesej direkodkan. Cadangan belum dianggap dihantar sehingga anda mengesahkan teks sebenar.</p>';return;}
     el.innerHTML=h.map((x,i)=>`<div class="ks-chat ${x.who==='agent'?'mine':'theirs'}" data-history-index="${offset+i}">
       <div class="ks-chat-meta"><span>${x.who==='agent'?'Anda hantar':'Mesej diterima'}</span><button type="button" class="ks-inline-edit" data-edit-message="${offset+i}" aria-label="Ubah mesej ini">Ubah</button></div>
@@ -67,11 +90,13 @@
       const c=current(),actual=$('ksActualReply').value.trim();
       if(!actual){notice('Tampal atau tulis mesej sebenar yang telah dihantar dahulu.',true);$('ksActualReply').focus();return;}
       if(maybeInjection(actual)&&!confirm('Mesej mungkin mengandungi data peribadi. Padam butiran sensitif sebelum merekodkan. Teruskan?'))return;
-      const t=Date.now();if(!pending.internal)c.history.push({who:'prospect',text:pending.message,recordedAt:t});c.history.push({who:'agent',text:actual,recordedAt:t});
-      c.history=c.history.slice(-18);pending=null;$('ksMessage').value='';persist();renderProposal();renderHistory();
-      notice('Teks sebenar telah direkodkan. Soalan kerja sendiri tidak dianggap mesej prospek.');$('ksMessage').focus();
+      // Mesej masuk sudah direkod ketika respons berjaya; jangan gandakan.
+      // Mesej KELUAR hanya disimpan selepas pengguna mengesahkan yang benar-benar dihantar.
+      c.history.push({who:'agent',text:actual,recordedAt:Date.now()});
+      c.history=c.history.slice(-MAX_SAVED_MESSAGES);pending=null;$('ksMessage').value='';persist();renderProposal();renderHistory();
+      notice('Mesej sebenar telah direkodkan. Balasan prospek seterusnya akan menyambung kronologi sesi ini.');$('ksMessage').focus();
     });
-    $('ksDiscard').addEventListener('click',()=>{pending=null;renderProposal();notice('Cadangan dibuang. Tiada mesej direkodkan.');});
+    $('ksDiscard').addEventListener('click',()=>{const incomingRecorded=!!pending.incomingRecorded;pending=null;renderProposal();notice(incomingRecorded?'Cadangan dibuang. Mesej prospek yang diterima masih dalam sejarah; tiada mesej keluar direkodkan.':'Cadangan dibuang. Tiada mesej direkodkan.');});
   }
   async function copyText(text){try{await navigator.clipboard.writeText(text);notice('Balasan telah disalin. Semak sebelum dihantar dalam WhatsApp.');}catch(_){const el=document.createElement('textarea');el.value=text;document.body.appendChild(el);el.select();try{document.execCommand('copy');notice('Balasan telah disalin.');}catch(_){notice('Pelayar tidak membenarkan salinan automatik. Sila salin teks secara manual.',true);}el.remove();}}
   function renderSessions(){sessionSelect();$('ksSave').checked=remember;renderHistory();renderProposal();roleRender();}
@@ -90,9 +115,38 @@
     if(maybeInjection(text)){
       if(!confirm('Mesej mungkin mengandungi data peribadi atau sensitif. Pastikan maklumat tersebut dibuang sebelum diproses. Teruskan?'))return;
     }
-    loading=true;$('ksGenerate').disabled=true;$('ksGenerate').textContent='Sedang menyediakan…';showProgress('Mencari panduan berkaitan dan menyediakan respons…');notice('');
-    try{const r=await window.KS_API.call('apiKSReply',[window.KS_guardSession,{role,business:'Singer',inputKind:isWorkQuestion(text)?'internal':'message',message:text,history:c.history.slice(-12)}]);if(!r||!r.reply)throw Error('Respons kosong.');
-      pending={message:text,result:r,actualReply:isWorkQuestion(text)?'':terms(r.reply||'').slice(0,1500),internal:isWorkQuestion(text)};renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
+    // Jangan membuang cadangan lama secara senyap jika pengguna sudah membalas di WhatsApp
+    // tetapi terlupa merekod teks sebenar. Kronologi lebih penting daripada kemudahan palsu.
+    if(pending&&pending.sessionId===c.id&&!pending.internal&&pending.message!==text){
+      const proceed=confirm('Balasan sebelumnya belum direkodkan. Jika anda SUDAH menghantarnya dalam WhatsApp, tekan Batal dan rekod mesej sebenar dahulu. Jika belum menghantar apa-apa, tekan OK untuk meneruskan.');
+      if(!proceed)return;
+    }
+    const startedSession=c.id,startedRole=role,kind=isWorkQuestion(text)?'internal':'message';
+    // Menjana semula cadangan untuk mesej terakhir tidak menggandakan mesej masuk.
+    const tail=c.history[c.history.length-1];
+    const sameIncoming=kind==='message'&&!!tail&&tail.who==='prospect'&&tail.text===text;
+    const originalHistory=JSON.stringify(c.history);
+    const context=contextFor(sameIncoming?c.history.slice(0,-1):c.history);
+    loading=true;$('ksGenerate').disabled=true;$('ksGenerate').textContent='Sedang menyediakan…';showProgress('Membaca kronologi sesi dan menyediakan balasan…');notice('');
+    try{
+      const r=await window.KS_API.call('apiKSReply',[window.KS_guardSession,{
+        role:startedRole,business:'Singer',inputKind:kind,message:text,history:context.history,
+        historyTotal:context.total,historyOmitted:context.omitted
+      }]);
+      if(!r||!r.reply)throw Error('Respons kosong.');
+      // Elakkan balasan daripada satu sesi masuk ke sesi lain apabila pengguna bertukar sesi ketika proses berjalan.
+      if(active!==startedSession||role!==startedRole||JSON.stringify(c.history)!==originalHistory){
+        notice('Sesi atau sejarah telah berubah semasa cadangan disediakan. Semak sesi dan cuba sekali lagi.',true);return;
+      }
+      if(kind==='message'&&!sameIncoming){
+        // Simpan mesej diterima SEBAIK sahaja cadangan berjaya, tanpa menunggu mesej keluar.
+        c.history.push({who:'prospect',text,recordedAt:Date.now()});
+        c.history=c.history.slice(-MAX_SAVED_MESSAGES);
+        persist();renderHistory();
+      }
+      pending={message:text,sessionId:startedSession,incomingRecorded:kind==='message',result:r,
+        actualReply:kind==='internal'?'':terms(r.reply||'').slice(0,1500),internal:kind==='internal'};
+      renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){showProgress('');const msg=String(err&&err.message||'Tidak dapat menjana balasan.');notice(msg,true);if(/^RG Access Guard:/i.test(msg)&&typeof window.KS_accessDenied==='function')window.KS_accessDenied(msg);}
     finally{loading=false;$('ksGenerate').disabled=false;$('ksGenerate').textContent='Cadangkan Balasan';}
   }
