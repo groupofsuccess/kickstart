@@ -113,14 +113,14 @@
   }
   function renderProposal(){
     const el=$('ksProposal');if(!pending){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
-    const r=pending.result,method=r.mode==='gemini'?'Cadangan Disediakan':'Panduan Asas';
+    const r=pending.result,method=r.mode==='panduan'?'Panduan Asas':'Cadangan Disediakan';
     const parts=replyParts(r),multiple=parts.length>1;
     const recordHint=pending.internal?'Ini soalan kerja sendiri. Jangan rekod sebagai mesej keluar jika anda belum benar-benar menghantarnya.':'Ubah ayat di bawah jika berbeza daripada WhatsApp. Hanya mesej yang anda sahkan telah dihantar akan masuk ke sejarah.';
     if(!Array.isArray(pending.actualParts)||pending.actualParts.length!==parts.length){
       pending.actualParts=parts.map(x=>terms(x).slice(0,1500));pending.partStatus=parts.map(()=>null);
     }
     const head=`<div class="ks-reply-heading"><div><span class="ks-label">CADANGAN RESPONS</span><h2>Apa patut saya balas?</h2></div><span class="ks-tag">${esc(method)}</span></div>`;
-    const details=`${r.warning?`<p class="ks-inline-note">${esc(terms(r.warning))}</p>`:''}
+    const details=`${r.warning?`<p class="ks-inline-note">${esc(r.mode==='panduan'?'Cadangan sementara dipaparkan. Sila semak sebelum dihantar.':'Sila semak cadangan sebelum dihantar.')}</p>`:''}
       <details class="ks-explain"><summary>Kenapa balas begini? Apa langkah seterusnya?</summary><p><b>Sebab:</b> ${esc(terms(r.why||'Respons disesuaikan dengan soalan semasa.'))}</p><p><b>Selepas ini:</b> ${esc(terms(r.next||'Tunggu respons sebenar prospek sebelum meneruskan.'))}</p></details>`;
     if(!multiple){
       el.innerHTML=head+`<div class="ks-reply-text" id="ksReplyText">${linkify(terms(r.reply||''))}</div>
@@ -257,7 +257,7 @@
       pending={message:text,sessionId:startedSession,incomingRecorded:kind==='message',result:r,
         actualReply:kind==='internal'?'':terms(r.reply||'').slice(0,1500),actualParts:null,partStatus:null,internal:kind==='internal'};
       renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
-    }catch(err){showProgress('');const msg=String(err&&err.message||'Tidak dapat menjana balasan.');notice(msg,true);if(/^RG Access Guard:/i.test(msg)&&typeof window.KS_accessDenied==='function')window.KS_accessDenied(msg);}
+    }catch(err){showProgress('');const msg=String(err&&err.message||'');if(/^RG Access Guard:/i.test(msg)){notice('Sesi anda memerlukan pengesahan semula.',true);if(typeof window.KS_accessDenied==='function')window.KS_accessDenied(msg);}else notice('Cadangan belum dapat disediakan. Cuba sekali lagi atau hubungi pentadbir jika masalah berulang.',true);}
     finally{showProgress('');loading=false;$('ksGenerate').disabled=false;$('ksGenerate').textContent='Cadangkan Balasan';}
   }
   // Setiap tahap dipaparkan dalam bahasa Melayu sahaja, sebagai penerangan praktikal.
@@ -318,7 +318,7 @@
     $('ksTab_reply').addEventListener('click',()=>setTab('reply'));$('ksTab_examples').addEventListener('click',()=>setTab('examples'));
     $('ksGenerate').addEventListener('click',generate);$('ksNew').addEventListener('click',newSession);$('ksRename').addEventListener('click',rename);$('ksDelete').addEventListener('click',removeSession);
     $('ksSession').addEventListener('change',e=>{active=e.target.value;pending=null;role=current().role;persist();renderSessions();renderExampleList();notice('Sesi prospek telah ditukar.');});
-    $('ksSave').addEventListener('change',e=>{remember=!!e.target.checked;persist();notice(remember?'Sejarah disimpan dalam pelayar peranti ini, bukan Google Sheets atau peranti lain.':'Simpanan peranti telah dimatikan; salinan yang disimpan dalam pelayar dipadam.');});
+    $('ksSave').addEventListener('change',e=>{remember=!!e.target.checked;persist();notice(remember?'Sejarah disimpan dalam pelayar peranti ini dan tidak disegerakkan antara peranti.':'Simpanan peranti telah dimatikan; salinan yang disimpan dalam pelayar dipadam.');});
     $('ksMessage').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();generate();}});
     $('ksPrivacy').addEventListener('click',()=>{$('ksPrivacyPanel').hidden=!$('ksPrivacyPanel').hidden;});
     document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{$('ksMessage').value=b.dataset.sample;$('ksMessage').focus();setTab('reply');}));

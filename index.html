@@ -280,8 +280,8 @@ body{font-size:16px;line-height:1.62}
   <button class="ks-action ks-retry" id="ksRetry" type="button" hidden>Semak Sesi Semula</button>
   <div id="ksAuthMessage" class="ks-msg" role="status" aria-live="polite" hidden></div>
   <section id="ksNetHelp" hidden aria-label="Semakan sambungan backend">
-    <p>Sambungan backend terganggu. Semak tetapan Apps Script atau cuba rangkaian lain.</p>
-    <button id="ksNetCheck" class="ks-action ks-retry" type="button">Uji Sambungan Backend</button>
+    <p>Sambungan aplikasi terganggu. Cuba lagi atau gunakan rangkaian lain.</p>
+    <button id="ksNetCheck" class="ks-action ks-retry" type="button">Semak Sambungan</button>
     <p id="ksNetResult" role="status" aria-live="polite"></p>
   </section>
   <details class="ks-new-member" id="ksJoinPanel">
@@ -307,7 +307,7 @@ body{font-size:16px;line-height:1.62}
         <div class="ks-session-controls"><select id="ksSession" aria-label="Pilih sesi prospek"></select><button type="button" id="ksNew" class="ks-btn ks-outline">+ Sesi baharu</button><button type="button" id="ksRename" class="ks-btn ks-minor" title="Namakan sesi">Namakan</button><button type="button" id="ksDelete" class="ks-btn ks-minor" title="Padam sesi">Padam</button></div>
         <label class="ks-check"><input type="checkbox" id="ksSave"> Simpan sesi pada peranti ini (pilihan)</label>
         <button type="button" id="ksPrivacy" class="ks-privacy-toggle">Privasi & simpanan perbualan</button>
-        <div id="ksPrivacyPanel" class="ks-privacy" hidden><p>Secara lalai, sejarah hanya berada dalam memori halaman sehingga tab ditutup atau halaman dimuat semula. Jika pilihan simpan diaktifkan, sejarah disimpan dalam storan pelayar pada peranti ini (localStorage), BUKAN Google Sheets dan tidak disegerakkan antara peranti. Sejarah disimpan sehingga 12 sesi dan 80 mesej terakhir bagi setiap sesi. Untuk menjimatkan masa serta penggunaan model, bahagian awal dan mesej terbaharu dihantar sebagai konteks; dalam perbualan yang terlalu panjang, sebahagian mesej tengah mungkin tidak dihantar. Pada peranti berkongsi, orang yang menggunakan profil pelayar yang sama mungkin boleh melihat sejarah. Jangan tampal nama penuh, telefon, IC, alamat atau dokumen sulit pelanggan. Mesej yang anda hantar untuk mendapatkan cadangan diproses melalui pelayan aplikasi dan mungkin oleh Google Gemini. Padam sesi apabila tidak diperlukan.</p></div>
+        <div id="ksPrivacyPanel" class="ks-privacy" hidden><p>Secara lalai, sejarah hanya berada dalam memori halaman sehingga tab ditutup atau halaman dimuat semula. Jika pilihan simpan diaktifkan, sejarah disimpan dalam storan pelayar pada peranti ini, bukan storan pentadbir dan tidak disegerakkan antara peranti. Sejarah disimpan sehingga 12 sesi dan 80 mesej terakhir bagi setiap sesi. Untuk mengurangkan masa pemprosesan, bahagian awal dan mesej terbaharu dihantar sebagai konteks; dalam perbualan yang terlalu panjang, sebahagian mesej tengah mungkin tidak dihantar. Pada peranti berkongsi, orang yang menggunakan profil pelayar yang sama mungkin boleh melihat sejarah. Jangan tampal nama penuh, telefon, IC, alamat atau dokumen sulit pelanggan. Mesej yang anda hantar untuk mendapatkan cadangan diproses melalui pelayan aplikasi dan perkhidmatan pemprosesan bahasa pihak ketiga. Maklumat lanjut tentang pemprosesan data boleh diminta daripada pentadbir. Padam sesi apabila tidak diperlukan.</p></div>
         <div class="ks-divider"></div><label>Perbualan setakat ini</label><div id="ksHistory" class="ks-history" aria-live="polite"></div>
       </article>
       <article class="ks-card"><span class="ks-label">LANGKAH SETERUSNYA</span><h2>Prospek cakap apa?</h2><label for="ksMessage">Tampal mesej WhatsApp atau tanyakan apa yang perlu dibuat</label>
@@ -328,7 +328,7 @@ body{font-size:16px;line-height:1.62}
 </main>
 
 <script src="./config.js"></script>
-<script src="./api.js"></script>
+<script src="./api.js?v=20261207-replyfix1"></script>
 <script>
 
 (function(){
@@ -359,7 +359,7 @@ body{font-size:16px;line-height:1.62}
 
 </script>
 <script src="./scenarios.js"></script>
-<script src="./app.js?v=20261207-flowaudit1"></script>
+<script src="./app.js?v=20261207-replyfix1"></script>
 <script>
 (()=>{'use strict';
  const KEY='RG_ACCESS_KICKSTART_SESSION_V1';
@@ -380,10 +380,10 @@ body{font-size:16px;line-height:1.62}
   if(!diagnostic)$('ksNetResult').textContent='';
  }
  $('ksNetCheck').addEventListener('click',async()=>{
-  const b=$('ksNetCheck'),result=$('ksNetResult');b.disabled=true;result.textContent='Menyemak sambungan GET backend…';
+  const b=$('ksNetCheck'),result=$('ksNetResult');b.disabled=true;result.textContent='Menyemak sambungan…';
   try{const good=await window.KS_API.checkConnection();
-    result.textContent=good?'Backend boleh dihubungi (GET). Jika akses masih gagal, semak deployment POST dan izin web app.':'Backend tidak memberikan respons yang dijangka. Semak URL /exec dan deployment.';
-  }catch(_){result.textContent='Backend tidak dapat dihubungi dari pelayar ini. Cuba hotspot telefon atau rangkaian lain, kemudian semak URL /exec dan deployment.';}
+    result.textContent=good?'Sambungan berjaya. Jika pengesahan masih gagal, cuba semula atau hubungi pentadbir.':'Sambungan belum memberikan respons yang dijangka. Sila cuba lagi.';
+  }catch(_){result.textContent='Sambungan tidak berjaya. Cuba rangkaian lain atau hubungi pentadbir.';}
   finally{b.disabled=false;}
  });
  function busy(b){working=!!b;retry.disabled=!!b;login.disabled=!!b;verifyCode.disabled=!!b;login.setAttribute('aria-disabled',b?'true':'false');}
@@ -391,7 +391,7 @@ body{font-size:16px;line-height:1.62}
  function unlock(value,initialData){session=value;window.KS_guardSession=value;window.KS_APPROVED=true;verifyPanel.hidden=true;gate.hidden=true;app.hidden=false;app.removeAttribute('aria-hidden');retry.hidden=true;
    if(!window.KS_ALREADY_BOOTED){window.KS_ALREADY_BOOTED=true;if(typeof window.KS_boot==='function')window.KS_boot(initialData);}}
  function rpc(name,value,cb){
-   if(!window.KS_API){busy(false);tell('Sambungan backend belum dikonfigurasi.');return;}
+   if(!window.KS_API){busy(false);tell('Sambungan belum tersedia. Hubungi pentadbir.');return;}
    window.KS_API.call(name,[value]).then(o=>{busy(false);cb(o||{ok:false,message:'Respons kosong.'});})
      .catch(e=>{busy(false);lock(e&&e.message||'Sambungan terganggu. Cuba semula.');retry.hidden=!session;});
  }

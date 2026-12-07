@@ -6,7 +6,7 @@
   const BASE=String(window.KS_GAS_EXEC_URL||'').trim().replace(/\?.*$/,'').replace(/\/$/,'');
   const VALID=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
   const version='ks-web-v1';
-  function assertConfig(){if(!VALID.test(BASE))throw new Error('URL Google Apps Script Kick-Start belum diisi dalam config.js.');}
+  function assertConfig(){if(!VALID.test(BASE))throw new Error('Sambungan aplikasi belum dikonfigurasi. Hubungi pentadbir.');}
   function requestId(){
     if(!window.crypto||!crypto.getRandomValues)throw new Error('Pelayar ini tidak menyokong pengesahan selamat.');
     const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
@@ -20,18 +20,18 @@
         method:'GET',mode:'cors',credentials:'omit',redirect:'follow',
         cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal
       });
-      if(!response.ok)throw new Error('Backend Google mengembalikan HTTP '+response.status+'.');
+      if(!response.ok)throw new Error('Sambungan aplikasi gagal. Cuba sebentar lagi.');
       const text=(await response.text()).trim();
       const prefix=cb+'(';
       if(!text.startsWith(prefix)||!text.endsWith(');'))
-        throw new Error('Format respons backend tidak sah. Semak deployment /exec.');
+        throw new Error('Respons aplikasi tidak dapat dibaca. Sila cuba semula.');
       let data;
       try{data=JSON.parse(text.slice(prefix.length,-2));}
-      catch(_){throw new Error('Data respons backend tidak sah.');}
+      catch(_){throw new Error('Data respons tidak dapat dibaca. Sila cuba semula.');}
       return data;
     }catch(err){
-      if(err&&err.name==='AbortError')throw new Error('Sambungan backend mengambil masa terlalu lama.');
-      if(err instanceof TypeError)throw new Error('Fetch tanpa kuki gagal. Semak CORS, rangkaian atau pengalihan Google dalam tab Network.');
+      if(err&&err.name==='AbortError')throw new Error('Sambungan mengambil masa terlalu lama.');
+      if(err instanceof TypeError)throw new Error('Sambungan terganggu. Sila cuba lagi atau gunakan rangkaian lain.');
       throw err;
     }finally{clearTimeout(timer);}
   }
@@ -65,9 +65,9 @@
       }
       if(meta && meta.ready)break;
     }
-    if(!meta||!meta.ready)throw new Error('Tiada respons daripada backend. Semak sambungan dan deployment Apps Script.');
-    if(meta.ok===false)throw new Error(meta.error||'Permintaan gagal.');
-    if(!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>95)throw new Error('Format respons backend tidak sah.');
+    if(!meta||!meta.ready)throw new Error('Sambungan belum memberikan respons. Cuba lagi atau hubungi pentadbir.');
+    if(meta.ok===false){const reason=String(meta.error||'');throw new Error(/^RG Access Guard:/i.test(reason)?reason:'Permintaan tidak dapat diselesaikan. Sila cuba lagi.');}
+    if(!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>95)throw new Error('Format respons tidak dapat dibaca. Sila cuba lagi.');
     // Ambil sehingga empat ketul serentak, tetapi kekalkan susunan asal.
     // Ini mengurangkan tempoh muat data besar tanpa mengubah format respons backend.
     const chunks=new Array(meta.parts);
@@ -83,7 +83,7 @@
     const b64=chunks.join('').replace(/-/g,'+').replace(/_/g,'/');
     const bytes=Uint8Array.from(atob(b64),x=>x.charCodeAt(0));
     const reply=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-    if(!reply||!reply.ok)throw new Error(reply&&reply.error||'Permintaan ditolak oleh backend.');
+    if(!reply||!reply.ok){const reason=String(reply&&reply.error||'');throw new Error(/^RG Access Guard:/i.test(reason)?reason:'Permintaan tidak dapat diproses. Sila cuba lagi.');}
     return reply.value;
   }
   async function publicConfig(){
