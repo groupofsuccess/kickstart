@@ -1,4 +1,4 @@
-/* Sales Kick-Start — Ammar Conversation Architecture (ACA-3).
+/* Sales Kick-Start — Ammar Conversation Architecture (ACA-4).
  * Dialog berdasarkan prinsip yang diluluskan: respons khusus, natural dan kronologi bersambung.
  * Bukan transkrip pelanggan sebenar atau SOP rasmi mana-mana perniagaan.
  * Semua pautan/harga teknikal kekal penanda [..], bukan nilai rekaan.
@@ -226,286 +226,336 @@ window.KS_EXAMPLES = [
     "id": "leader-perjalanan",
     "role": "BL",
     "title": "Perjalanan Membimbing Ejen",
-    "subtitle": "Satu kronologi daripada calon bertanya hingga Agent menyelesaikan jualan pertamanya.",
+    "subtitle": "Daripada calon berminat dan pendaftaran, hingga pengaktifan serta jualan pertama.",
     "category": "Perjalanan A–Z",
-    "statusNote": "Pendaftaran, orientasi, pengenalan diri dan takrif jualan yang diiktiraf mungkin berbeza mengikut perniagaan. Sahkan prosedur semasa.",
-    "outcome": "Bimbing Agent berdasarkan keadaan sebenar: sokong langkah kecil, semak status, tangani bantahan dan pastikan pelanggan dilayani dengan amanah.",
+    "statusNote": "Penerangan ringkas sebelum mendaftar tetap mesti merangkumi kerja, komisen yang tidak dijamin, syarat serta sebarang kos yang terpakai. Proses kumpulan, sesi pengenalan, Vault dan jualan pertama berbeza mengikut syarikat; semak SOP semasa.",
+    "outcome": "Bantu calon membuat keputusan secara sedar, kemudian bimbing pendaftaran, komuniti, orientasi, akses, pemasaran dan jualan pertama. Jangan menganggap borang dihantar atau masuk kumpulan sebagai tanda Agent sudah aktif.",
     "turns": [
       {
         "who": "action",
-        "text": "Situasi: Seorang calon menghubungi Leader selepas melihat perkongsian peluang ejen, tetapi belum memperkenalkan diri. Satu perbualan yang sama diteruskan daripada perkenalan hingga Agent menyelesaikan jualan pertamanya.",
+        "text": "Situasi: Amir datang melalui perkongsian peluang di Threads. Leader membimbing orang yang sama daripada perkenalan, keputusan mendaftar secara sedar, onboarding, hingga jualan pertama yang disahkan. Ini simulasi, bukan SOP wajib setiap syarikat.",
         "stage": "approach"
       },
       {
         "who": "prospect",
-        "text": "Assalamualaikum, saya berminat nak tahu lebih lanjut tentang peluang menjadi ejen bersama team. Kalau saya baru nak cuba, boleh ke?",
+        "text": "Assalamualaikum, saya berminat nak tahu tentang peluang jadi agent. Saya baru nak cuba, boleh ke?",
         "stage": "approach"
       },
       {
         "who": "agent",
         "text": "Waalaikumussalam! Boleh sangat 😊\n\nSebelum tu, boleh saya tahu nama? Senang saya nak panggil nanti.",
-        "stage": "approach",
-        "note": "Calon belum beritahu namanya. Sambut minat dulu dan minta nama, bukan terus melompat kepada pengalaman jualan."
+        "stage": "approach"
       },
       {
         "who": "prospect",
-        "text": "Nama saya Amir.",
+        "text": "Amir.",
         "stage": "rapport"
       },
       {
         "who": "agent",
-        "text": "Okay Amir, salam kenal! 😊\n\nOh ya, Amir jumpa perkongsian peluang ni dekat mana?",
-        "stage": "rapport",
-        "note": "Nama sudah diketahui. Tanya sumber lead hanya jika calon belum menyebutnya."
+        "text": "Okay Amir, salam kenal! 😊\n\nAmir jumpa perkongsian peluang ni dekat mana ya?",
+        "stage": "rapport"
       },
       {
         "who": "prospect",
-        "text": "Saya nampak dekat Threads.",
+        "text": "Dekat Threads.",
         "stage": "rapport"
       },
       {
         "who": "agent",
-        "text": "Oh, daripada Threads rupanya. 😊\n\nAmir sekarang tengah cari pendapatan tambahan atau memang nak cuba bina kerjaya dalam bidang sales?",
-        "stage": "discovery",
-        "note": "Selepas nama dan sumber lead diketahui, fahami tujuan sebenar calon. Jangan tanya semula maklumat yang sudah ada."
-      },
-      {
-        "who": "prospect",
-        "text": "Sambilan dulu. Saya bekerja siang, tak pernah buat jualan.",
-        "stage": "discovery"
-      },
-      {
-        "who": "agent",
-        "text": "Oh, sambilan dulu ya. Kalau Amir kerja siang, kita kena tengok apa yang realistik dengan masa Amir.\n\nAntara belajar produk, cari masa dan bercakap dengan pelanggan, yang mana Amir rasa paling mencabar?",
+        "text": "Oh, daripada Threads rupanya. 😊\n\nAmir sekarang tengah cari pendapatan tambahan atau nak cuba bina kerjaya dalam bidang sales?",
         "stage": "discovery"
       },
       {
         "who": "prospect",
-        "text": "Bercakap dengan orang. Saya takut bila orang tanya macam-macam, saya tak boleh jawab.",
+        "text": "Nak buat extra income. Saya ada pengalaman menjual sikit.",
+        "stage": "discovery"
+      },
+      {
+        "who": "agent",
+        "text": "Oh, Amir dah biasa berurusan dengan pelanggan, itu boleh membantu. Untuk peluang ni, kerja dan pendapatan dia ada cara tersendiri.\n\nKalau Amir okay, saya explain ringkas dulu supaya Amir boleh nilai sama ada sesuai?",
+        "stage": "presentation",
+        "note": "Tujuan dan pengalaman sudah diketahui. Beri nilai dahulu, jangan terus mencari soalan latar belakang tambahan."
+      },
+      {
+        "who": "prospect",
+        "text": "Boleh, explain ringkas pun okay.",
+        "stage": "presentation"
+      },
+      {
+        "who": "agent",
+        "text": "Okay Amir, saya explain ringkas ya. 😊\n\nSebagai Agent, kita bantu pelanggan kenal produk yang sesuai, jelaskan pelan yang ditawarkan dan uruskan pertanyaan serta permohonan melalui saluran rasmi.",
+        "stage": "presentation",
+        "note": "Ini mesej pertama. Jika menghantar beberapa mesej WhatsApp, rekod setiap mesej yang benar-benar dihantar."
+      },
+      {
+        "who": "agent",
+        "text": "Dari segi income pula, komisen diperoleh daripada jualan yang memenuhi syarat skim semasa. Pendapatan bergantung pada hasil, bukan gaji tetap atau jumlah yang dijamin.\n\nLepas daftar dan diluluskan, team boleh bantu Amir belajar produk, marketing dan cara urus prospek satu-satu.\n\nSetakat ni Amir rasa konsep macam ni sesuai dengan extra income yang Amir cari?",
+        "stage": "presentation",
+        "note": "Ini mesej kedua. Tidak perlu hantar semula landing page yang mungkin sudah membawa calon ke WhatsApp. Tiada dokumen panjang secara automatik."
+      },
+      {
+        "who": "prospect",
+        "text": "Saya rasa sesuai. Tapi sebelum daftar, ada bayaran wajib atau syarat lain tak?",
         "stage": "objection"
       },
       {
         "who": "agent",
-        "text": "Normal kalau mula-mula rasa macam tu, Amir. Kita semua pernah ada perkara yang tak tahu nak jawab. Tak perlu hafal semuanya; yang penting tahu semak maklumat yang betul.\n\nAmir rasa lebih selesa mula berurusan melalui WhatsApp dulu atau jumpa orang secara bersemuka?",
-        "stage": "objection"
+        "text": "Bagus Amir tanya sebelum buat keputusan. Saya nak pastikan syarat dan sebarang kos yang terpakai memang jelas.\n\nBerdasarkan rujukan rasmi yang saya semak: [SYARAT DAN KOS PENYERTAAN YANG DISAHKAN].\n\nLepas Amir tengok perkara ni, ada apa-apa yang Amir nak saya jelaskan dulu?",
+        "stage": "presentation",
+        "note": "Isi penanda hanya berdasarkan syarat terkini yang telah disahkan. Jika maklumat belum tersedia, semak dahulu sebelum hantar jemputan; jangan menganggap pendaftaran percuma tanpa pengesahan."
       },
       {
         "who": "prospect",
-        "text": "WhatsApp dulu. Tapi kerja ni sebenarnya macam mana? Ada penerangan rasmi?",
-        "stage": "presentation"
-      },
-      {
-        "who": "agent",
-        "text": "Okay, kalau melalui WhatsApp, kerja kita banyak kepada memperkenalkan produk, menjawab pertanyaan dan bantu pelanggan faham proses pembelian. Pendapatan pula ikut jualan yang layak, bukan gaji tetap yang dijamin.\n\nSaya kongsikan penerangan rasmi di sini: [LINK PENERANGAN]. Amir nak saya cerita tugas harian dulu atau cara komisen dikira?",
-        "stage": "presentation"
-      },
-      {
-        "who": "prospect",
-        "text": "Tugas harian dulu. Kalau sesuai saya nak daftar.",
-        "stage": "presentation"
-      },
-      {
-        "who": "agent",
-        "text": "Okay Amir. Sebenarnya kerja ni lebih kepada memperkenalkan produk, melayan pertanyaan pelanggan dan membantu mereka sepanjang proses pembelian.\n\nContohnya, bila ada orang berminat, kita bantu dia faham produk, harga, komitmen dan proses permohonan. Kalau dia belum bersedia, kita buat follow-up bila sesuai.\n\nCuma Amir tak perlu risau kalau belum ada pengalaman. Kita boleh mula dengan satu produk dulu, kemudian belajar daripada pertanyaan pelanggan.\n\nSetakat penerangan ni, Amir rasa bahagian mana yang paling mencabar untuk Amir?",
-        "stage": "closing",
-        "note": "Calon minta gambaran kerja harian; jawab dengan contoh sebelum bertanya perkara yang membantunya menilai kesesuaian."
-      },
-      {
-        "who": "prospect",
-        "text": "Part bercakap dengan pelanggan tu paling risau, tapi kalau ada bimbingan saya nak cuba daftar.",
+        "text": "Saya dah baca syarat dan kos tu. Setakat ni jelas. Kalau macam tu saya nak cuba daftar.",
         "stage": "closing"
       },
       {
         "who": "agent",
-        "text": "Boleh Amir. Kita semak syarat penyertaan dulu, kemudian permohonan dibuat sendiri melalui portal rasmi syarikat. Dokumen sensitif tak perlu hantar kepada saya dalam WhatsApp.\n\nAmir ada e-mel aktif untuk urusan pendaftaran?",
-        "stage": "registration"
+        "text": "Okay Amir. 😊 Kita boleh teruskan dengan pendaftaran rasmi. Untuk jemputan ni, saya akan guna butiran asas yang sistem minta sahaja, contohnya nama penuh, nombor telefon dan e-mel aktif.\n\nAmir okay kalau kita mulakan jemputan melalui saluran rasmi?",
+        "stage": "registration",
+        "note": "Dapatkan persetujuan untuk menggunakan maklumat calon, dan sesuaikan butiran sebenar dengan sistem syarikat. Jangan minta OTP, kata laluan atau gambar IC di chat."
       },
       {
         "who": "prospect",
-        "text": "Ada. Nanti saya daftar guna e-mel sendiri.",
+        "text": "Okay, boleh. Saya sediakan maklumat tu.",
         "stage": "registration"
       },
       {
         "who": "agent",
-        "text": "Okay, ini pautan pendaftaran rasmi: [LINK PENDAFTARAN]. Amir ikut arahan yang dihantar ke e-mel sendiri ya. Kata laluan dengan kod pengesahan jangan kongsi dengan sesiapa.\n\nDah selesai isi nanti, update saya supaya kita boleh semak langkah seterusnya.",
-        "stage": "registration"
+        "text": "Terima kasih Amir. Jemputan pendaftaran rasmi boleh dibuat melalui [JEMPUTAN PENDAFTARAN RASMI].\n\nAmir ikut arahan pengesahan yang dihantar oleh sistem sendiri ya. Kata laluan dan kod pengesahan jangan kongsi dengan sesiapa. Dah selesai nanti, update saya boleh?",
+        "stage": "registration",
+        "note": "Jika sistem menggunakan jemputan individu, isikan jemputan sebenar, bukan pautan umum yang tidak berkaitan."
       },
       {
         "who": "prospect",
-        "text": "Dah isi dan submit. Sekarang saya dah jadi ejen ke?",
+        "text": "Dah submit. Saya dah jadi Agent ke sekarang?",
         "stage": "registration"
       },
       {
         "who": "agent",
-        "text": "Belum lagi, Amir. Hantar borang tak semestinya bermaksud dah diluluskan. Kita kena tunggu keputusan rasmi dulu.\n\nSekarang dekat portal tu tertera status apa?",
+        "text": "Belum semestinya, Amir. Borang yang dah dihantar masih perlu melalui semakan dan kelulusan rasmi.\n\nSekarang dekat sistem tertera status apa?",
         "stage": "registration"
       },
       {
         "who": "prospect",
-        "text": "Status sedang diproses. Saya tak dapat ID lagi.",
+        "text": "Masih diproses. Saya pun belum dapat ID lagi.",
         "stage": "registration"
       },
       {
         "who": "agent",
-        "text": "Oh, kalau masih “sedang diproses”, memang kita belum boleh anggap ID atau akses sudah tersedia.\n\nAmir semak juga e-mel, mana tahu ada arahan tambahan. Bila status berubah nanti, beritahu saya ya. Kalau dah lulus tapi ID masih tak masuk, kita semak dengan saluran bantuan rasmi.",
+        "text": "Kalau status masih diproses, kita tunggu keputusan rasmi dulu. Amir boleh semak e-mel juga kalau ada arahan tambahan.\n\nBila status berubah nanti, beritahu saya ya. Kalau ada masalah, kita semak melalui saluran bantuan syarikat.",
         "stage": "followup"
       },
       {
         "who": "action",
-        "text": "Kemudian status rasmi menunjukkan Amir diluluskan. Leader menyemak maklumat itu sebelum meneruskan urusan onboarding.",
+        "text": "Beberapa hari kemudian, Amir memaklumkan permohonan diluluskan. Leader menyemak kelulusan tersebut melalui rekod rasmi sebelum meneruskan onboarding.",
+        "stage": "onboarding"
+      },
+      {
+        "who": "prospect",
+        "text": "Alhamdulillah, dah lulus! Saya dapat ID Agent.",
         "stage": "onboarding"
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, Amir! Tahniah, dah rasmi jadi sebahagian daripada team kita. 🎉\n\nOkay, lepas ni kita mula satu-satu. Tak perlu fikir nak kena pandai semua benda terus.\n\nFirst sekali, Amir dah boleh login portal ejen ke belum? Kalau dah, kita boleh teruskan dengan langkah pertama.",
+        "text": "Alhamdulillah, tahniah Amir! 🎉 Dah rasmi jadi sebahagian daripada team kita.\n\nKita buat satu-satu ya. Dengan kebenaran Amir, saya boleh jemput masuk group pasukan supaya Amir dapat tengok perkongsian dan tanya bila perlukan bantuan. Amir okay?",
         "stage": "onboarding",
-        "note": "Raikan kelulusan secara ikhlas dan yakinkan ejen baharu, kemudian bantu dengan satu langkah jelas."
+        "note": "Jemput ke kumpulan selepas layak dan dengan persetujuan. Menyertai kumpulan bukan bukti Agent sudah aktif menjual."
       },
       {
         "who": "prospect",
-        "text": "Dah boleh masuk. Saya kena buat apa sekarang? Ada sesi penerangan dulu ke?",
+        "text": "Boleh, saya nak masuk group.",
         "stage": "onboarding"
       },
       {
         "who": "agent",
-        "text": "Bagus, akses dah okay. Tentang sesi pengenalan tu, kita ikut apa yang memang disediakan atau diwajibkan oleh syarikat; setiap bisnes mungkin berbeza.\n\nSambil tu, kita boleh mula belajar satu produk dulu. Amir nak saya bantu pilih produk atau semak jadual sesi penerangan dahulu?",
+        "text": "Okay, untuk ahli yang dah layak, ini jemputan group team: [LINK GROUP PASUKAN].\n\nAmir join dulu dan kenalkan diri ringkas kalau selesa. Lepas tu saya bantu Amir pilih langkah pertama, boleh?",
+        "stage": "onboarding",
+        "note": "Guna pautan kumpulan yang dibenarkan dan semasa. Jangan kongsi pautan dalaman kepada calon yang belum layak."
+      },
+      {
+        "who": "prospect",
+        "text": "Dah masuk. Banyak perkongsian dalam group, saya blur nak baca yang mana dulu.",
+        "stage": "onboarding"
+      },
+      {
+        "who": "agent",
+        "text": "Tak apa Amir, tak perlu baca semua serentak. 😊 Kita mulakan yang penting dulu.\n\nKalau ada sesi pengenalan perniagaan yang dijadualkan, saya boleh semak untuk Amir. Amir nak ikut sesi tu dahulu?",
+        "stage": "onboarding",
+        "note": "Sesi Business Preview bergantung pada tawaran dan keperluan syarikat. Jangan andaikan wajib atau selepas daftar dalam setiap perniagaan."
+      },
+      {
+        "who": "prospect",
+        "text": "Ada sesi pengenalan minggu ni. Saya ikut.",
+        "stage": "onboarding"
+      },
+      {
+        "who": "action",
+        "text": "Amir menghadiri sesi pengenalan yang benar-benar tersedia. Selepas sesi, Leader membantu menjawab soalan tambahan dan menyemak akses mengikut kelayakan.",
         "stage": "onboarding"
       },
       {
         "who": "prospect",
-        "text": "Kalau ada sesi saya ikut. Tapi saya malu nak buat posting umumkan diri jadi ejen.",
+        "text": "Dah habis sesi. Saya lebih faham kerja Agent. Tapi portal dan bahan marketing tu dekat mana?",
+        "stage": "onboarding"
+      },
+      {
+        "who": "agent",
+        "text": "Bagus Amir dah ikut sesi tu. 😊 Sekarang kita semak akses kerja pula.\n\nAmir dah boleh log masuk portal Agent rasmi? Kalau belum, kita selesaikan akses tu dulu sebelum fikir nak posting.",
+        "stage": "onboarding"
+      },
+      {
+        "who": "prospect",
+        "text": "Dah boleh login portal. Cuma Vault tu saya belum pernah guna.",
+        "stage": "onboarding"
+      },
+      {
+        "who": "agent",
+        "text": "Okay, akses portal dah selesai. Untuk Vault, kita ikut syarat keahlian dan akses pasukan yang ditetapkan. Di situ boleh ada bahan produk dan marketing yang dibenarkan untuk Agent.\n\nAmir dah diberi akses Vault atau masih perlukan bantuan pengesahan?",
+        "stage": "onboarding",
+        "note": "Vault mungkin memerlukan kelayakan berasingan. Jangan janji semua Agent boleh terus masuk tanpa pengesahan."
+      },
+      {
+        "who": "prospect",
+        "text": "Dah dapat akses Vault. Saya tengok bahan tu. Lepas ni perlu declare ke?",
+        "stage": "coaching"
+      },
+      {
+        "who": "agent",
+        "text": "Declaration ni biasanya cara kita maklumkan kepada kenalan bahawa kita dah mula jadi Agent. Tapi sama ada ia diwajibkan atau ada format tertentu, kita ikut panduan syarikat.\n\nKalau Amir belum selesa posting terbuka, nak kita mula dengan perkenalkan diri kepada beberapa kenalan yang Amir selesa dulu?",
+        "stage": "coaching"
+      },
+      {
+        "who": "prospect",
+        "text": "Saya segan nak posting. Boleh cuba mesej beberapa kawan dulu.",
         "stage": "objection"
       },
       {
         "who": "agent",
-        "text": "Tak apa Amir, bukan semua orang terus selesa buat posting terbuka. Tak perlu paksa diri ikut cara orang lain.\n\nKalau nak mula perlahan-lahan, kita boleh mesej beberapa kenalan yang memang selesa berbual. Amir okay cuba cara tu dulu?",
-        "stage": "coaching"
+        "text": "Boleh Amir. Tak perlu paksa diri mula dengan cara yang tak selesa.\n\nContoh mesej ringkas: “Salam! Saya baru mula bantu pelanggan untuk produk [KATEGORI PRODUK]. Kalau suatu hari nanti nak tengok pilihan atau tanya pelan, boleh mesej saya ya. 😊”\n\nAmir nak mula dengan satu produk yang Amir paling kenal dulu?",
+        "stage": "coaching",
+        "note": "Tunjukkan skrip yang boleh terus digunakan, bukan sekadar menawarkan bantuan tanpa memberikan bahan."
       },
       {
         "who": "prospect",
-        "text": "Mesej kenalan dahulu. Saya rasa lebih yakin kalau fokus satu produk.",
-        "stage": "coaching"
-      },
-      {
-        "who": "agent",
-        "text": "Okay, satu produk dulu. Kita tengok yang Amir dah biasa guna, kemudian semak harga, syarat dan bahan rasmi supaya tak tersalah explain.\n\nAntara produk yang ada, mana satu Amir paling kenal?",
-        "stage": "coaching"
-      },
-      {
-        "who": "prospect",
-        "text": "Penghawa dingin. Rumah saya pun pakai. Saya ada gambar bahan dari team.",
+        "text": "Aircond. Rumah saya pun guna. Saya ada gambar produk dari group.",
         "stage": "discovery"
       },
       {
         "who": "agent",
-        "text": "Bagus, mula dengan sesuatu yang Amir sendiri faham. Cuma pastikan gambar daripada team tu masih sah, termasuk harga atau promosi kalau ada.\n\nKita boleh guna [GAMBAR] atau [VIDEO] sebagai pengenalan. Amir nak saya bantu susun ayat WhatsApp yang ringkas?",
+        "text": "Okay, kita fokus aircond dulu. Pastikan gambar, harga dan promosi yang Amir ambil masih sah ya.\n\nAmir boleh mula dengan [GAMBAR] dan penerangan pendek, kemudian tunggu pertanyaan sebenar. Dah ada sesiapa yang bertanya?",
         "stage": "presentation"
       },
       {
         "who": "prospect",
-        "text": "Boleh. Saya dah cuba hantar pada kawan saya. Dia balas, “Berapa harga sebulan?”",
+        "text": "Ada seorang kawan tanya, “Berapa sebulan?”",
         "stage": "approach"
       },
       {
         "who": "agent",
-        "text": "Haa, dah ada orang bertanya! 😊 Bila kawan Amir tanya harga, jawab terus berdasarkan pelan yang disahkan, sekali dengan tempoh dan jumlah keseluruhan. Lepas tu barulah kita faham keperluan dia.\n\nKawan Amir nak pasang aircond tu untuk ruang apa?",
-        "stage": "discovery"
+        "text": "Haa, dah ada lead pertama. 😊 Untuk harga, semak dahulu pelan rasmi yang berkaitan.\n\nContoh balas: “Boleh, untuk [MODEL] bayaran bulanan ialah [HARGA SAH] selama [TEMPOH SAH]. Kalau nak, saya bantu tengok model yang sesuai dengan ruang rumah awak. Nak pasang dekat bahagian mana?”\n\nAmir dah semak pelan sebenar sebelum hantar?",
+        "stage": "presentation",
+        "note": "Jangan masukkan harga, tempoh atau promosi rekaan. Pelanggan perlu faham jumlah komitmen dan syarat."
       },
       {
         "who": "prospect",
-        "text": "Dia kata untuk bilik tidur. Lepas saya bagi anggaran pelan, dia kata kontrak lama sangat.",
+        "text": "Dah semak dan jawab. Dia kata kontrak lama sangat.",
         "stage": "objection"
       },
       {
         "who": "agent",
-        "text": "Okay, sekarang kita dah jumpa bantahan yang sebenar: bukan dia tak suka produk, tapi dia risau tempoh kontrak.\n\nJangan cuba kecilkan kerisauan tu. Kita semak terma penamatan awal dan komitmen penuh. Amir ada dokumen rasmi untuk pelan yang dia tanya?",
-        "stage": "objection",
-        "note": "Kenal pasti punca bantahan yang spesifik. Tujuannya membantu ejen faham, bukan memberi skrip pujuk kosong."
+        "text": "Oh, dia risau tentang komitmen kontrak. Kita jangan pujuk kosong. Semak syarat penamatan dan jumlah bayaran berdasarkan dokumen rasmi.\n\nAmir boleh jawab: “Betul, tempoh tu memang kena pertimbangkan. Saya semak terma yang berkaitan supaya tak tersalah maklum. Boleh saya kongsi syarat bertulis untuk awak tengok dulu?”\n\nAmir dah ada terma rasmi yang boleh dikongsikan?",
+        "stage": "objection"
       },
       {
         "who": "prospect",
-        "text": "Saya dah semak dokumen dan hantar ringkasan. Dia kata nak bincang dengan pasangan dulu.",
+        "text": "Dah saya semak dan ringkaskan. Dia nak bincang dengan pasangan dulu.",
         "stage": "objection"
       },
       {
         "who": "agent",
-        "text": "Bagus Amir, sekurang-kurangnya dia dah dapat maklumat yang jelas. Kalau dia nak bincang dengan pasangan, kita bagi ruang dulu.\n\nAmir boleh tanya kalau mereka perlukan ringkasan untuk bincang dan bila masa yang selesa untuk kita follow-up. Dah sempat tanya?",
+        "text": "Bagus sebab Amir beri maklumat yang jelas. Kalau nak bincang dengan pasangan, kita hormat keputusan tu.\n\nBoleh tanya sama ada mereka perlukan ringkasan dan bila masa yang selesa untuk follow-up. Dia ada bagi masa tertentu?",
         "stage": "followup"
       },
       {
         "who": "prospect",
-        "text": "Saya tanya elok-elok. Dia kata boleh follow-up esok petang.",
+        "text": "Esok petang dia okay untuk saya follow-up.",
         "stage": "followup"
       },
       {
         "who": "agent",
-        "text": "Okay, esok petang kita ikut masa yang dia sendiri setuju. Jangan hantar promosi bertalu-talu. Cukup satu mesej yang sambung perbualan semalam.\n\nAmir nak kita semak ayat follow-up dulu sebelum hantar?",
+        "text": "Okay, kita ikut masa yang dia setuju. Tak perlu hantar promosi bertalu-talu.\n\nContoh susulan esok: “Salam, saya follow-up seperti yang kita bincang semalam. Ada apa-apa yang awak dan pasangan nak saya jelaskan tentang pelan tu?”",
+        "stage": "followup"
+      },
+      {
+        "who": "action",
+        "text": "Pada masa yang dipersetujui, Amir menghantar satu susulan yang relevan. Pelanggan memberi respons selepas semakan bersama pasangan.",
         "stage": "followup"
       },
       {
         "who": "prospect",
-        "text": "Esok saya follow-up. Dia balas yang dia dan pasangan dah faham syarat, nak teruskan permohonan.",
+        "text": "Dia kata dah faham semua dan nak mohon.",
         "stage": "closing"
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, Amir. Itu perkembangan yang bagus! Cuma kita jangan terus anggap jualan dah selesai.\n\nPastikan pelanggan jelas semula model, harga, tempoh dan terma, kemudian barulah guna saluran permohonan rasmi. Dia dah bersedia terima pautannya?",
+        "text": "Alhamdulillah, itu satu perkembangan bagus. 😊 Sebelum hantar pautan, pastikan pelanggan jelas tentang model, bayaran, tempoh dan terma penuh.\n\nKalau pelanggan masih setuju, bantu dia guna [LINK PERMOHONAN RASMI] dan biarkan dia isi sendiri. Amir dah semak persetujuan akhir pelanggan?",
         "stage": "closing"
       },
       {
         "who": "prospect",
-        "text": "Ya. Saya dah beri [LINK PERMOHONAN]. Dia isi sendiri dan sekarang status sedang disemak.",
+        "text": "Dah. Pelanggan isi sendiri, status permohonan sedang diproses.",
         "stage": "registration"
       },
       {
         "who": "agent",
-        "text": "Okay Amir. Bagus sebab pelanggan isi permohonan sendiri. Untuk keselamatan, jangan minta kata laluan atau kod pengesahan dia dalam chat.\n\nSekarang kita pantau status melalui sistem rasmi. Ada keluar apa-apa notis yang perlukan tindakan tambahan?",
+        "text": "Okay Amir. Jangan anggap jualan sudah selesai lagi. Kita pantau status melalui sistem rasmi dan bantu kalau ada arahan tambahan.\n\nSetakat ni ada notis yang memerlukan tindakan pelanggan?",
         "stage": "registration"
       },
       {
         "who": "prospect",
-        "text": "Tak ada notis. Beberapa hari kemudian status lulus, pelanggan dah tandatangan perjanjian.",
+        "text": "Beberapa hari kemudian status lulus, perjanjian pun ditandatangani.",
         "stage": "registration"
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, dah sampai satu lagi peringkat. 😊 Sekarang kita pastikan urusan penyerahan atau pemasangan ikut proses syarikat.\n\nPelanggan dah dapat jadual daripada pihak yang uruskan ke?",
+        "text": "Alhamdulillah. Sekarang kita ikut proses penyerahan atau pemasangan yang berkaitan.\n\nPelanggan dah dapat maklumat tentang jadual atau langkah seterusnya daripada pihak syarikat?",
         "stage": "aftersales"
       },
       {
         "who": "prospect",
-        "text": "Sudah, dan pemasangan pun selesai semalam. Saya dah dapat first sale ke?",
+        "text": "Dah. Pemasangan selesai semalam. Saya dah dapat first sale ke?",
         "stage": "aftersales"
       },
       {
         "who": "agent",
-        "text": "Bagus Amir, perjalanan ni dah jauh. Tapi untuk sahkan betul-betul “first sale”, kita kena tengok status transaksi dalam rekod rasmi dulu, bukan berdasarkan WhatsApp semata-mata.\n\nAmir boleh semak status umum dalam portal? Tak perlu kongsi data peribadi pelanggan.",
+        "text": "Bagus Amir, dah sampai peringkat pemasangan. Tapi untuk sahkan jualan pertama, kita perlu semak status transaksi dalam rekod rasmi dahulu.\n\nAmir boleh semak status umumnya tanpa kongsi data pelanggan?",
         "stage": "aftersales"
       },
       {
         "who": "prospect",
-        "text": "Saya semak tadi, status jualan telah disahkan dalam rekod rasmi.",
+        "text": "Saya semak, rekod rasmi kata jualan dah disahkan.",
         "stage": "aftersales"
       },
       {
         "who": "agent",
-        "text": "Alhamdulillah, tahniah Amir! 🎉 Jualan pertama dah disahkan dalam rekod.\n\nSekarang jangan lupa pelanggan pula. Pastikan dia tahu saluran servis kalau perlukan bantuan nanti.\n\nDaripada pengalaman tadi, Amir rasa part mana paling mencabar?",
-        "stage": "coaching",
-        "note": "Raikan pencapaian yang sudah disahkan, kemudian bantu ejen menilai pengalaman untuk jualan seterusnya."
+        "text": "Alhamdulillah, tahniah Amir! 🎉 Jualan pertama dah disahkan dalam rekod rasmi.\n\nSekarang kita jaga pelanggan selepas jualan juga. Daripada pengalaman tadi, bahagian mana Amir rasa paling mencabar untuk kita perbaiki sebelum prospek seterusnya?",
+        "stage": "coaching"
       },
       {
         "who": "prospect",
-        "text": "Menjawab bantahan kontrak. Tapi saya dah lebih faham sekarang.",
+        "text": "Jawab bantahan kontrak, tapi saya dah lebih yakin sekarang.",
         "stage": "coaching"
       },
       {
         "who": "agent",
-        "text": "Haa, yang penting sekarang Amir dah ada pengalaman sendiri. Bantahan kontrak tu memang perlukan fakta, bukan ayat pujuk semata-mata.\n\nMinggu ni Amir nak kita praktis dua lagi situasi bantahan atau semak prospek seterusnya dulu?",
+        "text": "Haa, itu pengalaman yang boleh Amir guna untuk jualan seterusnya. Untuk bantahan kontrak, sentiasa rujuk terma sebenar, bukan ayat pujuk semata-mata.\n\nMinggu ni Amir nak praktis satu lagi kes atau semak prospek baharu dulu?",
         "stage": "coaching"
       },
       {
         "who": "action",
-        "text": "Matlamat tercapai: Agent memahami perjalanan sebenar, bukan hanya berjaya menghantar borang. Semua komisen, status dan SOP perlu disemak mengikut syarikat masing-masing.",
+        "text": "Perjalanan lengkap: calon diberi penerangan yang cukup sebelum bersetuju mendaftar, disahkan sebagai Agent, dijemput ke kumpulan apabila layak, mendapat orientasi dan akses yang diperlukan, lalu dibimbing sehingga jualan pertama yang disahkan. Ini simulasi pembelajaran, bukan jaminan hasil atau urutan wajib semua syarikat.",
         "stage": "aftersales"
       }
     ]

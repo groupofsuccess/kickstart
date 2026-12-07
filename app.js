@@ -1,4 +1,4 @@
-/* RG Kick-Start v10 — Action First + Knowledge Control. Kod Guard asal kekal. */
+/* Sales Kick-Start — Guided Recruitment and action-oriented replies. Kod Guard asal kekal. */
 (()=>{'use strict';
   const $=id=>document.getElementById(id);
   const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,32 +91,78 @@
       renderHistory();
     });
   }
+  function replyParts(result){
+    const parts=Array.isArray(result&&result.messages)?result.messages.filter(x=>typeof x==='string'&&x.trim()).slice(0,3):[];
+    // Jangan guna susunan berasingan jika semakan gaya telah mengubah teks akhir.
+    return parts.length>1&&parts.join('\n\n')===String(result.reply||'')?parts:[String(result&&result.reply||'')];
+  }
   function renderProposal(){
     const el=$('ksProposal');if(!pending){el.hidden=true;el.innerHTML='';return;}el.hidden=false;
     const r=pending.result,method=r.mode==='gemini'?'Cadangan Disediakan':'Panduan Asas';
-    const recordHint=pending.internal?'Ini soalan kerja sendiri, bukan mesej yang diterima. Jika anda benar-benar menghantar ayat kepada Agent atau pelanggan, hanya mesej keluar yang akan direkodkan.':'Semak atau ubah teks di bawah jika ayat dalam WhatsApp berbeza. Hanya teks ini akan dimasukkan ke dalam sejarah.';
-    el.innerHTML=`<div class="ks-reply-heading"><div><span class="ks-label">CADANGAN RESPONS</span><h2>Apa patut saya balas?</h2></div><span class="ks-tag">${esc(method)}</span></div>
-      <div class="ks-reply-text" id="ksReplyText">${linkify(terms(r.reply||''))}</div>
-      <div class="ks-action-row"><button class="ks-btn ks-primary" id="ksCopy">Salin Balasan</button><button class="ks-btn ks-minor" id="ksDiscard">Buang cadangan</button></div>
-      <div class="ks-actual-box"><label for="ksActualReply">Jika anda sudah membalas, apa mesej sebenar yang dihantar?</label>
-        <p class="ks-help">${esc(recordHint)}</p>
-        <textarea id="ksActualReply" maxlength="1500" rows="4" aria-label="Mesej yang benar-benar dihantar">${esc(pending.actualReply)}</textarea>
-        <button class="ks-btn ks-outline" id="ksSent">Rekod mesej sebenar</button><p class="ks-help">Jika ini sekadar soalan kerja sendiri, tidak perlu merekodkannya.</p></div>
-      ${r.warning?`<p class="ks-inline-note">${esc(terms(r.warning))}</p>`:''}
+    const parts=replyParts(r),multiple=parts.length>1;
+    const recordHint=pending.internal?'Ini soalan kerja sendiri. Jangan rekod sebagai mesej keluar jika anda belum benar-benar menghantarnya.':'Ubah ayat di bawah jika berbeza daripada WhatsApp. Hanya mesej yang anda sahkan telah dihantar akan masuk ke sejarah.';
+    if(!Array.isArray(pending.actualParts)||pending.actualParts.length!==parts.length){
+      pending.actualParts=parts.map(x=>terms(x).slice(0,1500));pending.partStatus=parts.map(()=>null);
+    }
+    const head=`<div class="ks-reply-heading"><div><span class="ks-label">CADANGAN RESPONS</span><h2>Apa patut saya balas?</h2></div><span class="ks-tag">${esc(method)}</span></div>`;
+    const details=`${r.warning?`<p class="ks-inline-note">${esc(terms(r.warning))}</p>`:''}
       <details class="ks-explain"><summary>Kenapa balas begini? Apa langkah seterusnya?</summary><p><b>Sebab:</b> ${esc(terms(r.why||'Respons disesuaikan dengan soalan semasa.'))}</p><p><b>Selepas ini:</b> ${esc(terms(r.next||'Tunggu respons sebenar prospek sebelum meneruskan.'))}</p>${r.source?`<p class="ks-source">Rujukan: ${esc(terms(r.source))}</p>`:''}</details>`;
-    $('ksCopy').addEventListener('click',()=>copyText(terms(r.reply||'')));
-    $('ksActualReply').addEventListener('input',e=>{pending.actualReply=e.target.value;});
-    $('ksSent').addEventListener('click',()=>{
-      const c=current(),actual=$('ksActualReply').value.trim();
-      if(!actual){notice('Tampal atau tulis mesej sebenar yang telah dihantar dahulu.',true);$('ksActualReply').focus();return;}
-      if(maybeInjection(actual)&&!confirm('Mesej mungkin mengandungi data peribadi. Padam butiran sensitif sebelum merekodkan. Teruskan?'))return;
-      // Mesej masuk sudah direkod ketika respons berjaya; jangan gandakan.
-      // Mesej KELUAR hanya disimpan selepas pengguna mengesahkan yang benar-benar dihantar.
-      c.history.push({who:'agent',text:actual,recordedAt:Date.now()});
-      c.history=c.history.slice(-MAX_SAVED_MESSAGES);pending=null;$('ksMessage').value='';persist();renderProposal();renderHistory();
-      notice('Mesej sebenar telah direkodkan. Balasan prospek seterusnya akan menyambung kronologi sesi ini.');$('ksMessage').focus();
-    });
-    $('ksDiscard').addEventListener('click',()=>{const incomingRecorded=!!pending.incomingRecorded;pending=null;renderProposal();notice(incomingRecorded?'Cadangan dibuang. Mesej prospek yang diterima masih dalam sejarah; tiada mesej keluar direkodkan.':'Cadangan dibuang. Tiada mesej direkodkan.');});
+    if(!multiple){
+      el.innerHTML=head+`<div class="ks-reply-text" id="ksReplyText">${linkify(terms(r.reply||''))}</div>
+        <div class="ks-action-row"><button class="ks-btn ks-primary" id="ksCopy">Salin Balasan</button><button class="ks-btn ks-minor" id="ksDiscard">Buang cadangan</button></div>
+        <div class="ks-actual-box"><label for="ksActualReply">Jika anda sudah membalas, apa mesej sebenar yang dihantar?</label>
+        <p class="ks-help">${esc(recordHint)}</p>
+        <textarea id="ksActualReply" maxlength="1500" rows="4" aria-label="Mesej sebenar dihantar">${esc(pending.actualReply||pending.actualParts[0])}</textarea>
+        <button class="ks-btn ks-outline" id="ksSent">Rekod mesej sebenar</button><p class="ks-help">Jika ini sekadar soalan kerja sendiri, tidak perlu merekodkannya.</p></div>`+details;
+      $('ksCopy').addEventListener('click',()=>copyText(terms(r.reply||'')));
+      $('ksActualReply').addEventListener('input',e=>{pending.actualReply=e.target.value;pending.actualParts[0]=e.target.value;});
+      $('ksSent').addEventListener('click',()=>{
+        const actual=$('ksActualReply').value.trim();if(!actual){notice('Tampal atau tulis mesej sebenar yang dihantar dahulu.',true);$('ksActualReply').focus();return;}
+        if(!confirmActual(actual))return;
+        saveOutgoing(actual);pending=null;$('ksMessage').value='';persist();renderProposal();renderHistory();
+        notice('Mesej sebenar telah direkodkan. Balasan seterusnya akan menyambung sesi ini.');$('ksMessage').focus();
+      });
+    }else{
+      const status=pending.partStatus||parts.map(()=>null);
+      el.innerHTML=head+`<p class="ks-help">Cadangan dipecahkan supaya mudah dihantar. Hantar dan rekod setiap mesej mengikut turutan. Jika pelanggan membalas sebelum semua mesej dihantar, hanya rekod yang benar-benar dihantar.</p>`+
+        parts.map((part,i)=>`<div class="ks-reply-segment" data-part="${i}">
+          <div class="ks-part-title">Mesej ${i+1}${status[i]==='sent'?' · Direkod':status[i]==='skipped'?' · Tidak dihantar':''}</div>
+          <div class="ks-reply-text">${linkify(terms(part))}</div>
+          ${status[i] ? '' : `<div class="ks-action-row"><button type="button" class="ks-btn ks-primary" data-part-copy="${i}">Salin mesej ini</button></div>
+            <label for="ksActualPart${i}">Teks sebenar yang dihantar (boleh ubah)</label>
+            <textarea class="ks-actual-part" id="ksActualPart${i}" rows="3" maxlength="1500">${esc(pending.actualParts[i])}</textarea>
+            <div class="ks-action-row"><button class="ks-btn ks-outline" data-part-record="${i}">Rekod mesej ini</button><button class="ks-btn ks-minor" data-part-skip="${i}">Tidak dihantar</button></div>`}
+        </div>`).join('')+
+        `<div class="ks-action-row"><button class="ks-btn ks-minor" id="ksDiscard">Buang baki cadangan</button></div>`+details;
+      const nextIndex=status.findIndex(x=>!x);
+      el.querySelectorAll('[data-part-copy]').forEach(b=>b.addEventListener('click',()=>copyText(terms(parts[Number(b.dataset.partCopy)]))));
+      el.querySelectorAll('.ks-actual-part').forEach(area=>area.addEventListener('input',e=>{pending.actualParts[Number(e.target.id.replace('ksActualPart',''))]=e.target.value;}));
+      el.querySelectorAll('[data-part-record]').forEach(b=>b.addEventListener('click',()=>{
+        const i=Number(b.dataset.partRecord);if(i!==nextIndex){notice('Rekod atau tandakan tidak dihantar pada mesej sebelumnya dahulu supaya turutan tepat.',true);return;}
+        const actual=$('ksActualPart'+i).value.trim();if(!actual){notice('Tulis mesej sebenar yang dihantar dahulu.',true);return;}
+        if(!confirmActual(actual))return;
+        saveOutgoing(actual);pending.partStatus[i]='sent';persist();renderHistory();
+        if(pending.partStatus.every(Boolean)){pending=null;$('ksMessage').value='';renderProposal();notice('Semua mesej yang dihantar sudah direkodkan.');$('ksMessage').focus();}
+        else{renderProposal();notice('Mesej '+(i+1)+' direkodkan. Teruskan hanya jika mesej berikutnya benar-benar dihantar.');}
+      }));
+      el.querySelectorAll('[data-part-skip]').forEach(b=>b.addEventListener('click',()=>{
+        const i=Number(b.dataset.partSkip);if(i!==nextIndex){notice('Selesaikan mesej sebelumnya dahulu.',true);return;}
+        pending.partStatus[i]='skipped';
+        if(pending.partStatus.every(Boolean)){pending=null;$('ksMessage').value='';renderProposal();notice('Cadangan selesai. Hanya mesej yang disahkan dihantar direkodkan.');}
+        else{renderProposal();notice('Mesej '+(i+1)+' tidak direkodkan kerana tidak dihantar.');}
+      }));
+    }
+    $('ksDiscard').addEventListener('click',()=>{const incomingRecorded=!!pending.incomingRecorded;pending=null;renderProposal();notice(incomingRecorded?'Cadangan dibuang. Mesej diterima masih berada dalam sejarah; mesej keluar yang belum direkod tidak dianggap dihantar.':'Cadangan dibuang.');});
+  }
+  function confirmActual(actual){
+    if(maybeInjection(actual)&&!confirm('Mesej mengandungi data peribadi. Sila padam butiran sensitif sebelum merekodkan. Teruskan?'))return false;
+    if(/\[[A-Z][A-Z0-9 \/-]{2,65}\]/.test(actual)&&!confirm('Mesej masih mengandungi penanda seperti [LINK ...] atau [SYARAT ...]. Adakah itu benar-benar teks yang telah dihantar?'))return false;
+    return true;
+  }
+  function saveOutgoing(actual){
+    const c=current();if(!c)return;
+    c.history.push({who:'agent',text:actual,recordedAt:Date.now()});
+    c.history=c.history.slice(-MAX_SAVED_MESSAGES);
   }
   async function copyText(text){try{await navigator.clipboard.writeText(text);notice('Balasan telah disalin. Semak sebelum dihantar dalam WhatsApp.');}catch(_){const el=document.createElement('textarea');el.value=text;document.body.appendChild(el);el.select();try{document.execCommand('copy');notice('Balasan telah disalin.');}catch(_){notice('Pelayar tidak membenarkan salinan automatik. Sila salin teks secara manual.',true);}el.remove();}}
   function renderSessions(){sessionSelect();$('ksSave').checked=remember;renderHistory();renderProposal();roleRender();}
@@ -165,7 +211,7 @@
         persist();renderHistory();
       }
       pending={message:text,sessionId:startedSession,incomingRecorded:kind==='message',result:r,
-        actualReply:kind==='internal'?'':terms(r.reply||'').slice(0,1500),internal:kind==='internal'};
+        actualReply:kind==='internal'?'':terms(r.reply||'').slice(0,1500),actualParts:null,partStatus:null,internal:kind==='internal'};
       renderProposal();showProgress('');$('ksProposal').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){showProgress('');const msg=String(err&&err.message||'Tidak dapat menjana balasan.');notice(msg,true);if(/^RG Access Guard:/i.test(msg)&&typeof window.KS_accessDenied==='function')window.KS_accessDenied(msg);}
     finally{loading=false;$('ksGenerate').disabled=false;$('ksGenerate').textContent='Cadangkan Balasan';}

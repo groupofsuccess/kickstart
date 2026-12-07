@@ -232,3 +232,11 @@
 #ksAppRoot .ks-study-card>.ks-quiet{margin:0 0 18px;font-size:12px;line-height:1.55}
 #ksAppRoot .ks-study-card .ks-example-head{border-top:1px solid #eff0f3;padding-top:18px}
 #ksAppRoot .ks-study-card .ks-example-head h2{font-size:17px}
+
+/* Distinct copy-and-confirm bubbles when the response needs multiple WhatsApp messages. */
+#ksAppRoot .ks-reply-segment{border:1px solid #e3e8e9;border-radius:13px;padding:13px;margin:12px 0;background:#fff}
+#ksAppRoot .ks-reply-segment .ks-part-title{font-size:12px;color:#7b3650;font-weight:800;margin:0 0 8px}
+#ksAppRoot .ks-reply-segment .ks-reply-text{padding:14px 15px}
+#ksAppRoot .ks-reply-segment label{margin:13px 0 6px}
+#ksAppRoot .ks-reply-segment textarea{min-height:94px}
+#ksAppRoot .ks-reply-segment .ks-action-row{margin-top:9px}
