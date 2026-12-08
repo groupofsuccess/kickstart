@@ -8,7 +8,7 @@ window.KS_EXAMPLES = [
     "title": "Perjalanan Pelanggan",
     "subtitle": "Satu perbualan berterusan daripada pertanyaan awal hingga urusan selepas jualan.",
     "category": "Perjalanan A–Z",
-    "statusNote": "Skrip ini contoh pembelajaran. Harga, spesifikasi, syarat, kelulusan dan caj perlu dirujuk kepada maklumat syarikat yang sah.",
+    "statusNote": "Mulakan dengan memahami apa yang pelanggan perlukan. Terangkan pilihan yang sesuai secara jelas, kemudian bantu mereka mengikut keputusan yang dibuat. Pastikan harga, syarat, caj dan status permohonan disemak melalui sumber rasmi sebelum dikongsikan.",
     "outcome": "Kenal pasti keperluan sebelum menawarkan produk, jelaskan terma tanpa mengelirukan, minta izin untuk susulan dan sahkan status melalui saluran rasmi.",
     "turns": [
       {
@@ -36,7 +36,7 @@ window.KS_EXAMPLES = [
         "who": "agent",
         "text": "Oh, untuk bilik anak ya. Kita tengok dulu ruangnya supaya tak tersalah pilih kapasiti.\n\nBilik tu lebih kurang berapa kaki, puan? Ada kena panas matahari petang tak?",
         "stage": "discovery",
-        "note": "Kenal pasti keperluan material yang mempengaruhi cadangan; jangan memanjangkan temu duga tanpa sebab."
+        "note": "Tanya perkara yang benar-benar membantu memilih produk. Elakkan bertanya terlalu banyak sehingga pelanggan rasa disoal siasat."
       },
       {
         "who": "prospect",
@@ -58,7 +58,7 @@ window.KS_EXAMPLES = [
         "who": "agent",
         "text": "Boleh sangat, puan. Ini katalog yang boleh puan tengok: [LINK CATALOGUE].\n\nKalau puan okay, saya boleh bantu pilihkan beberapa model sahaja supaya tak pening nak banding banyak-banyak. Puan selesa dengan bajet bulanan sekitar berapa?",
         "stage": "discovery",
-        "note": "Kenal pasti keperluan material yang mempengaruhi cadangan; jangan memanjangkan temu duga tanpa sebab."
+        "note": "Tanya perkara yang benar-benar membantu memilih produk. Elakkan bertanya terlalu banyak sehingga pelanggan rasa disoal siasat."
       },
       {
         "who": "prospect",
@@ -226,12 +226,12 @@ window.KS_EXAMPLES = [
     "title": "Perjalanan Membimbing Ejen",
     "subtitle": "Daripada calon berminat dan pendaftaran, hingga pengaktifan serta jualan pertama.",
     "category": "Perjalanan A–Z",
-    "statusNote": "Penerangan ringkas sebelum mendaftar tetap mesti merangkumi kerja, komisen yang tidak dijamin, syarat serta sebarang kos yang terpakai. Proses kumpulan, sesi pengenalan, Vault dan jualan pertama berbeza mengikut syarikat; semak SOP semasa.",
+    "statusNote": "Tak perlu terangkan semuanya sekaligus kepada calon Agent. Bantu mereka faham cara kerja, bagaimana pendapatan dijana serta syarat dan kos penyertaan, jika ada. Apabila mereka sudah faham dan bersetuju untuk mendaftar, teruskan proses pendaftaran. Bimbing mereka satu demi satu selepas itu, sehingga berjaya membuat jualan pertama.",
     "outcome": "Bantu calon membuat keputusan secara sedar, kemudian bimbing pendaftaran, komuniti, orientasi, akses, pemasaran dan jualan pertama. Jangan menganggap borang dihantar atau masuk kumpulan sebagai tanda Agent sudah aktif.",
     "turns": [
       {
         "who": "action",
-        "text": "Situasi: Amir datang melalui perkongsian peluang di Threads. Leader membimbing orang yang sama daripada perkenalan, keputusan mendaftar secara sedar, onboarding, hingga jualan pertama yang disahkan. Ini simulasi, bukan SOP wajib setiap syarikat.",
+        "text": "Situasi: Amir mendapat tahu peluang ini melalui Threads. Leader berkenalan, menerangkan peluang secara ringkas, membantu pendaftaran dan membimbing Amir sehingga jualan pertamanya. Setiap langkah disambung berdasarkan respons sebenar Amir.",
         "stage": "approach"
       },
       {
@@ -265,7 +265,7 @@ window.KS_EXAMPLES = [
         "who": "agent",
         "text": "Alhamdulillah, kalau Amir dah ada pengalaman menjual, itu memang membantu. 😊\n\nSebagai Agent Singer, kerja kita ialah memperkenalkan produk rumah, bantu jawab pertanyaan pelanggan dan urus permohonan melalui saluran rasmi. Komisen diperoleh daripada jualan yang layak mengikut skim semasa, bukan gaji tetap atau pendapatan yang dijamin.\n\nKalau peluang ni sesuai, kita semak dahulu syarat dan sebarang kos yang terpakai supaya Amir boleh buat keputusan dengan jelas.",
         "stage": "presentation",
-        "note": "Pengalaman dan tujuan extra income sudah diketahui. Berikan gambaran kerja dan komisen terus tanpa menuntut izin untuk menerangkan, sebelum syarat material dan kos disahkan."
+        "note": "Amir sudah beritahu tujuan dan pengalamannya. Terangkan cara kerja serta komisen secara ringkas, kemudian jelaskan syarat penting tanpa mengulang soalan lama."
       },
       {
         "who": "prospect",
@@ -287,7 +287,7 @@ window.KS_EXAMPLES = [
         "who": "agent",
         "text": "Alhamdulillah, terbaik Amir. 😊\n\nUntuk saya masukkan jemputan rasmi dalam sistem Agent Invitations, saya perlukan nama penuh seperti IC, nombor telefon aktif dan alamat e-mel Amir sendiri. Nama Amir saya dah tahu; kita cuma sahkan nama penuhnya.\n\nBoleh Amir kongsikan nama penuh yang akan digunakan, pastikan nombor WhatsApp ni sesuai dan berikan e-mel aktif? Selepas jemputan saya hantar melalui sistem, Amir akan menerima pautan dalam e-mel.",
         "stage": "registration",
-        "note": "Calon sudah bersetuju. Minta tiga medan Agent Invitations, jelaskan sebab dan langkah e-mel, tanpa meminta persetujuan mendaftar sekali lagi. Jangan minta nombor IC, OTP atau kata laluan."
+        "note": "Amir sudah setuju mendaftar. Dapatkan nama penuh, nombor telefon dan e-mel yang diperlukan untuk jemputan rasmi. Terangkan bahawa pautan akan diterima melalui e-mel. Jangan minta kod pengesahan atau kata laluan."
       },
       {
         "who": "prospect",

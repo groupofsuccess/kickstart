@@ -6,16 +6,17 @@
   const linkify=s=>esc(s).replace(/\n/g,'<br>');
   // Simpanan peranti kekal merentasi token Access Guard yang bertukar.
   // Akses portal tetap hanya dibuka selepas Access Guard mengesahkan pengguna.
-  const LOCAL_ARCHIVE_KEY='RG_KICKSTART_DEVICE_CONVERSATIONS_V2'; // hanya untuk migrasi dengan persetujuan
+  const LOCAL_ARCHIVE_KEY='RG_KICKSTART_DEVICE_CONVERSATIONS_V2'; // autosimpan pelayar, sama seperti versi sebelum arkib berkunci
   const VAULT_SALT_KEY='RG_KICKSTART_VAULT_SALT_V1';
-  const VAULT_PREFIX='RG_KICKSTART_ENCRYPTED_ARCHIVE_V1_';
+  const VAULT_PREFIX='RG_KICKSTART_ENCRYPTED_ARCHIVE_V1_'; // arkib lama sahaja; tidak digunakan untuk simpanan baharu
+  const MIGRATED_PREFIX='RG_KICKSTART_ARCHIVE_RECOVERED_V1_';
   const OLD_ARCHIVE_PREFIX='RG_KICKSTART_V9_SAVED_';
   const MAX_LOCAL_SESSIONS=12;
   const MAX_IMPORT_TURNS=2000;
 
   let library={modules:[],guides:[]},role='BA',tab='reply',active='';
   let sessions=[],pending=null,loading=false,storageFailure=false,importPreview=[];
-  let vaultKey=null,vaultStorageKey='',vaultQueue=Promise.resolve(),forcedKind='',wired=false,showAllHistory=false;
+  let forcedKind='',wired=false,showAllHistory=false;
   // Pengekalan sesi: tiada mesej sebenar digantikan dengan cadangan yang belum dihantar.
   // Arkib kekal penuh; konteks model sahaja mempunyai had aksara.
   const CONTEXT_MAX_CHARS=32000, CONTEXT_HEAD=6;
@@ -84,74 +85,113 @@
     }));
     return {role:o.role==='BL'?'BL':'BA',active:String(o.active||''),sessions:list};
   }
-  // Data arkib disulitkan di pelayar menggunakan kata laluan peribadi.
-  // Token Access Guard TIDAK digunakan sebagai kunci; setiap login kekal memerlukan Guard.
-  async function deriveVault(password){
-    if(!crypto?.subtle)throw Error('Pelayar tidak menyokong storan selamat.');
-    let saved=localStorage.getItem(VAULT_SALT_KEY);
-    if(!saved){const salt=crypto.getRandomValues(new Uint8Array(16));saved=encodeB64(salt);localStorage.setItem(VAULT_SALT_KEY,saved);}
-    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
-    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:decodeB64(saved),iterations:220000,hash:'SHA-256'},base,512));
-    const key=await crypto.subtle.importKey('raw',bits.slice(0,32),{name:'AES-GCM'},false,['encrypt','decrypt']);
-    return {key,storageKey:VAULT_PREFIX+Array.from(bits.slice(32,48),b=>b.toString(16).padStart(2,'0')).join('')};
-  }
+  // Akses harian: Access Guard sahaja. Autosimpan kekal dalam pelayar ini.
+  // Nota privasi: localStorage TIDAK mengasingkan pengguna pada profil pelayar yang sama.
+  // Kata laluan arkib TIDAK digunakan kecuali untuk MEMULIHKAN data versi terdahulu.
   function saveError(){
     storageFailure=true;
     if($('ksSaveState'))$('ksSaveState').textContent='Simpanan pelayar gagal';
-    notice('Sejarah tidak dapat disimpan dengan selamat. Jangan tutup halaman; semak ruang storan atau buat sandaran peribadi.',true);
+    notice('Sejarah tidak dapat disimpan pada pelayar ini. Jangan padam data laman; semak ruang storan atau buat sandaran sendiri.',true);
   }
   function persist(){
-    if(!vaultKey||!vaultStorageKey)return false;
-    const snapshot=JSON.stringify(serializedArchive()), key=vaultKey, storageKey=vaultStorageKey;
-    // Simpan mengikut giliran untuk mengelak hasil penyulitan yang siap lambat
-    // menimpa perubahan yang lebih baharu.
-    vaultQueue=vaultQueue.catch(()=>{}).then(async()=>{
-      const iv=crypto.getRandomValues(new Uint8Array(12));
-      const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(snapshot));
-      localStorage.setItem(storageKey,JSON.stringify({v:1,iv:encodeB64(iv),data:encodeB64(new Uint8Array(encrypted))}));
+    // Jangan timpa arkib ketika Access Guard mengunci halaman dan memori kosong.
+    if(!sessions.length)return false;
+    try{
+      const snapshot=JSON.stringify(serializedArchive());
+      localStorage.setItem(LOCAL_ARCHIVE_KEY,snapshot);
       storageFailure=false;
-      if($('ksSaveState'))$('ksSaveState').textContent='Autosimpan disulitkan pada pelayar ini';
-    }).catch(saveError);
+      if($('ksSaveState'))$('ksSaveState').textContent='Autosimpan aktif pada pelayar ini';
+      return true;
+    }catch(_){saveError();return false;}
+  }
+  function loadLocalArchive(){
+    let saved=null;
+    try{
+      const raw=localStorage.getItem(LOCAL_ARCHIVE_KEY);
+      if(raw)saved=normalizeArchive(JSON.parse(raw));
+      if(raw&&!saved){notice('Simpanan lama tidak dapat dibaca. Data asal tidak dipadam. Jangan tambah atau padam sesi sebelum membuat sandaran.',true);return false;}
+    }catch(_){notice('Simpanan lama tidak dapat dibaca. Data asal tidak dipadam. Jangan padam data pelayar.',true);return false;}
+    if(saved&&saved.sessions.length){
+      sessions=saved.sessions;role=saved.role;
+      active=sessions.some(t=>t.id===saved.active)?saved.active:sessions[0].id;
+    }else{sessions=[];active='';const initial=blank();sessions=[initial];active=initial.id;}
+    if(!saved||!saved.sessions.length)persist();
     return true;
   }
-  async function unlockVault(create){
-    const pw=$('ksVaultPassword').value;
-    if(pw.length<10){$('ksVaultMessage').textContent='Masukkan kata laluan arkib sekurang-kurangnya 10 aksara.';return;}
-    const open=$('ksVaultOpen'),newButton=$('ksVaultCreate');open.disabled=newButton.disabled=true;
-    $('ksVaultMessage').textContent='Membuka arkib peribadi…';
-    try{
-      const derived=await deriveVault(pw);
-      const raw=localStorage.getItem(derived.storageKey);
-      if(create&&raw){$('ksVaultMessage').textContent='Arkib dengan kata laluan ini sudah wujud. Tekan Buka arkib.';return;}
-      if(!create&&!raw){$('ksVaultMessage').textContent='Arkib tidak dijumpai untuk kata laluan ini. Semak kata laluan atau pilih Cipta arkib baharu.';return;}
-      let recovered=null,migrate=false;
-      if(raw){
-        const payload=JSON.parse(raw);
-        if(payload.v!==1)throw Error('Versi arkib tidak disokong.');
-        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:decodeB64(payload.iv)},derived.key,decodeB64(payload.data));
-        recovered=normalizeArchive(JSON.parse(new TextDecoder().decode(plain)));
-        if(!recovered)throw Error('Arkib tidak dapat dibaca.');
-      }else{
-        // Arkib lama hanya diambil melalui persetujuan pemilik profil, bukan
-        // dipaparkan automatik kepada pengguna Guard yang baharu.
-        const old=localStorage.getItem(LOCAL_ARCHIVE_KEY);
-        if(old&&confirm('Ada sejarah lama yang belum disulitkan dalam profil pelayar ini.\n\nAdakah anda pemilik sejarah tersebut dan mahu memindahkannya ke arkib peribadi yang baharu?\n\nJangan pilih OK jika ini peranti berkongsi dan sejarah itu bukan milik anda.')){
-          recovered=normalizeArchive(JSON.parse(old));migrate=!!recovered;
-        }
-      }
-      vaultKey=derived.key;vaultStorageKey=derived.storageKey;
-      if(recovered&&recovered.sessions.length){
-        sessions=recovered.sessions;role=recovered.role;active=sessions.some(x=>x.id===recovered.active)?recovered.active:sessions[0].id;
-      }else{sessions=[];active='';}
-      if(!sessions.length){const s=blank();sessions=[s];active=s.id;}
-      if(create){persist();await vaultQueue;if(storageFailure)throw Error('Arkib tidak dapat disimpan.');}
-      if(migrate){persist();await vaultQueue;if(!storageFailure)localStorage.removeItem(LOCAL_ARCHIVE_KEY);}
-      $('ksVaultPassword').value='';$('ksVault').hidden=true;$('ksAppRoot').classList.remove('ks-vault-locked');
-      wire();renderSessions();restoreDraft();renderExampleList();setTab('reply');persist();
-    }catch(_){vaultKey=null;vaultStorageKey='';$('ksVaultMessage').textContent='Arkib tidak dapat dibuka atau disimpan. Data asal tidak dipadam.';}
-    finally{open.disabled=newButton.disabled=false;}
+  function encryptedOldKeys(){
+    const ids=[];
+    try{for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.startsWith(VAULT_PREFIX))ids.push(k);
+    }}catch(_){}
+    return ids;
   }
-  // Pemulihan legasi hanya dari dalam arkib peribadi yang dibuka.
+  function showOldEncryptedRecovery(){
+    const all=encryptedOldKeys();
+    const outstanding=all.filter(k=>!localStorage.getItem(MIGRATED_PREFIX+k.slice(VAULT_PREFIX.length)));
+    const section=$('ksEncryptedRecovery'),message=$('ksEncryptedHint');
+    if(section)section.hidden=!all.length;
+    if(message)message.hidden=!outstanding.length;
+  }
+  // Keperluan kriptografi arkib versi lama: kata laluan hanya untuk pemulihan SEKALI.
+  // Jangan cipta salt baharu kerana salt baharu tidak boleh membuka arkib lama.
+  async function deriveOldVault(password){
+    if(!crypto?.subtle)throw Error('Pelayar tidak menyokong pemulihan bersulit.');
+    const saved=localStorage.getItem(VAULT_SALT_KEY);
+    if(!saved)throw Error('Salt arkib lama tidak ditemui.');
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:decodeB64(saved),iterations:220000,hash:'SHA-256'},base,512));
+    const key=await crypto.subtle.importKey('raw',bits.slice(0,32),{name:'AES-GCM'},false,['decrypt']);
+    return {key,storageKey:VAULT_PREFIX+Array.from(bits.slice(32,48),b=>b.toString(16).padStart(2,'0')).join('')};
+  }
+  async function recoverEncryptedOld(){
+    const el=$('ksOldVaultPassword'),button=$('ksRecoverEncrypted'),rawPassword=el.value;
+    if(!rawPassword){notice('Masukkan kata laluan arkib lama yang pernah digunakan untuk pemulihan sekali ini.',true);return;}
+    button.disabled=true;
+    try{
+      const {key,storageKey}=await deriveOldVault(rawPassword);
+      const encrypted=localStorage.getItem(storageKey);
+      if(!encrypted)throw Error('Arkib bersulit dengan kata laluan ini tidak dijumpai.');
+      const payload=JSON.parse(encrypted);
+      if(payload?.v!==1||!payload.iv||!payload.data)throw Error('Format arkib lama tidak dikenali.');
+      const content=await crypto.subtle.decrypt({name:'AES-GCM',iv:decodeB64(payload.iv)},key,decodeB64(payload.data));
+      const recovered=normalizeArchive(JSON.parse(new TextDecoder().decode(content)));
+      if(!recovered?.sessions?.length)throw Error('Tiada sesi yang dapat dipulihkan.');
+      // Arkib lama TIDAK dipadam; sesi semasa TIDAK ditimpa. Jika ID bertindih,
+      // hanya mesej yang belum ada akan digabungkan mengikut masa asal.
+      const prevSessions=JSON.stringify(sessions),prevActive=active,prevRole=role;
+      const sameKey=h=>h.who+'|'+(h.sourceTimestamp||h.recordedAt||0)+'|'+h.text;
+      const merging=recovered.sessions.filter(x=>sessions.some(c=>c.id===x.id));
+      const adding=recovered.sessions.filter(x=>!sessions.some(c=>c.id===x.id));
+      const emptyPlaceholder=sessions.length===1&&sessions[0].history.length===0&&!sessions[0].draft&&!sessions[0].demo;
+      const slots=MAX_LOCAL_SESSIONS-(emptyPlaceholder?0:sessions.length);
+      if(adding.length>slots){notice('Arkib lama mengandungi lebih banyak sesi daripada ruang tersedia. Tiada data diubah. Buat sandaran dan kosongkan sesi yang tidak diperlukan dahulu.',true);return;}
+      if(!confirm(`Arkib lama mengandungi ${recovered.sessions.length} sesi. Pulihkan ${adding.length} sesi baharu dan gabungkan mesej yang belum ada pada ${merging.length} sesi sepadan?\n\nArkib bersulit asal akan dikekalkan sebagai salinan keselamatan.`))return;
+      if(emptyPlaceholder)sessions=[];
+      for(const saved of recovered.sessions){
+        const existing=sessions.find(c=>c.id===saved.id);
+        if(!existing){sessions.push(saved);continue;}
+        const known=new Set(existing.history.map(sameKey));
+        for(const h of saved.history){const key=sameKey(h);if(!known.has(key)){existing.history.push(h);known.add(key);}}
+        existing.history=existing.history.map((m,i)=>({...m,_order:i})).sort((a,b)=>(a.recordedAt||0)-(b.recordedAt||0)||a._order-b._order).map(({_order,...m})=>m);
+        if(!existing.draft&&saved.draft)existing.draft=saved.draft;
+      }
+      if(!sessions.length){const created=blank();sessions=[created];}
+      if(!sessions.some(x=>x.id===active))active=sessions[0].id;
+      // localStorage.setItem atomik: gagal kuota = data sebelumnya kekal.
+      if(!persist()){
+        sessions=JSON.parse(prevSessions);active=prevActive;role=prevRole;
+        notice('Pemulihan tidak dapat disimpan. Arkib lama masih selamat dan belum dipadam.',true);return;
+      }
+      // Pastikan sesi tersimpan dapat dibaca semula SEBELUM tandakan selesai.
+      const confirmed=normalizeArchive(JSON.parse(localStorage.getItem(LOCAL_ARCHIVE_KEY)));
+      if(!confirmed||confirmed.sessions.length!==sessions.length)throw Error('Pengesahan simpanan gagal.');
+      try{localStorage.setItem(MIGRATED_PREFIX+storageKey.slice(VAULT_PREFIX.length),'1');}catch(_){}
+      el.value='';renderSessions();restoreDraft();renderExampleList();showOldEncryptedRecovery();
+      notice('Sejarah arkib lama berjaya dipulihkan. Selepas ini hanya Access Guard diperlukan. Arkib bersulit asal masih disimpan sebagai sandaran.');
+    }catch(_){notice('Arkib lama tidak dapat dibuka. Semak kata laluan arkib lama dan cuba lagi. Data asal tidak dipadam.',true);}
+    finally{button.disabled=false;}
+  }
   function updateDraft(){const c=current();if(c)c.draft=$('ksMessage').value.slice(0,2800);persist();}
   function restoreDraft(){forcedKind='';const c=current();$('ksMessage').value=c?String(c.draft||''):'';}
   function appendImportedTurn(who,value,timestamp=0){
@@ -264,13 +304,13 @@
       if(!sessions.some(s=>s.id===oldSession.id)&&sessions.length<MAX_LOCAL_SESSIONS){sessions.push(oldSession);added++;}
     }
     if(!added){notice('Tiada sesi baharu untuk ditambahkan, atau had maksimum sesi telah dicapai. Arkib lama tidak dipadam.');return;}
-    persist();await vaultQueue;if(storageFailure){sessions=sessions.slice(0,-added);notice('Pemulihan tidak dapat disimpan. Arkib lama kekal.',true);return;}
+    if(!persist()){sessions=sessions.slice(0,-added);notice('Pemulihan tidak dapat disimpan. Arkib lama kekal.',true);return;}
     renderSessions();
     const allCopied=old.every(block=>block.data.sessions.every(item=>sessions.some(s=>s.id===item.id)));
-    if(allCopied&&confirm('Semua sesi lama yang dikenal pasti sudah disalin ke arkib peribadi yang disulitkan.\n\nSalinan lama tanpa penyulitan masih berisiko jika peranti dikongsi. Padam salinan lama yang tidak disulitkan sekarang?')){
+    if(allCopied&&confirm('Semua sesi lama yang dikenal pasti sudah disalin ke sejarah dalam pelayar ini.\n\nSalinan lama tanpa penyulitan masih berisiko jika peranti dikongsi. Padam salinan lama yang tidak disulitkan sekarang?')){
       try{old.forEach(block=>localStorage.removeItem(block.key));notice(`${added} sesi lama dipulihkan. Salinan tanpa penyulitan telah dipadam atas persetujuan anda.`);}
       catch(_){notice('Sesi dipulihkan, tetapi sebahagian salinan lama tidak dapat dipadam. Semak storan pelayar.',true);}
-    }else notice(`${added} sesi lama ditambah ke arkib selamat. Salinan asal dikekalkan.`);
+    }else notice(`${added} sesi lama ditambah ke sejarah pelayar. Salinan asal dikekalkan.`);
   }
   function encodeB64(bytes){let result='';for(const x of bytes)result+=String.fromCharCode(x);return btoa(result);}
   function decodeB64(text){return Uint8Array.from(atob(String(text||'')),c=>c.charCodeAt(0));}
@@ -314,7 +354,7 @@
       if(!toAdd.length){notice('Tiada sesi baharu untuk dipulihkan. Arkib semasa tidak diubah.');return;}
       if(!confirm(`Pulihkan ${toAdd.length} sesi daripada fail ini ke pelayar semasa? Sesi yang sudah ada akan dikekalkan.`))return;
       sessions.push(...toAdd);
-      persist();await vaultQueue;if(storageFailure){sessions.splice(-toAdd.length);return;}
+      if(!persist()){sessions.splice(-toAdd.length);return;}
       renderSessions();notice(`${toAdd.length} sesi telah dipulihkan daripada sandaran peribadi.`);
     }catch(_){notice('Sandaran tidak dapat dibuka. Semak fail dan kata laluan. Tiada sesi semasa dipadam.',true);}
   }
@@ -636,32 +676,35 @@
     $('ksBulkParse').addEventListener('click',previewImport);
     $('ksBulkConfirm').addEventListener('click',confirmBulkImport);
     $('ksRecoverOld').addEventListener('click',recoverLegacy);
+    $('ksRecoverEncrypted').addEventListener('click',recoverEncryptedOld);
     $('ksExportBackup').addEventListener('click',exportBackup);
     $('ksImportBackup').addEventListener('click',importBackup);
     let draftTimer=null;
     $('ksMessage').addEventListener('input',()=>{forcedKind='';clearTimeout(draftTimer);draftTimer=setTimeout(updateDraft,200);});
-    window.addEventListener('pagehide',()=>{clearTimeout(draftTimer);const c=current();if(c)c.draft=$('ksMessage').value.slice(0,2800);persist();});
+    window.addEventListener('pagehide',()=>{clearTimeout(draftTimer);if(!window.KS_APPROVED||!sessions.length)return;const c=current();if(c)c.draft=$('ksMessage').value.slice(0,2800);persist();});
     $('ksMessage').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();generate();}});
     $('ksPrivacy').addEventListener('click',()=>{$('ksPrivacyPanel').hidden=!$('ksPrivacyPanel').hidden;});
     document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{forcedKind=b.dataset.sampleKind||'message';$('ksMessage').value=b.dataset.sample;updateDraft();$('ksMessage').focus();setTab('reply');}));
   }
-  let started=false;
-  // Dipanggil apabila Access Guard mengunci portal. Semua kandungan sesi dalam
-  // memori disembunyikan SEBELUM orang lain boleh disahkan pada tab yang sama.
-  // Tidak mengubah keputusan keselamatan Access Guard sendiri.
+  // Access Guard kekal satu-satunya pintu masuk aplikasi. Jangan tambah kata laluan harian.
+  // Pada penguncian Guard, kosongkan data dari memori; profil pelayar berkongsi
+  // tetap mempunyai risiko privasi kerana localStorage tidak mengasingkan akaun.
   window.KS_archiveLocked=()=>{
-    if(vaultKey){const c=current();if(c&&$('ksMessage'))c.draft=$('ksMessage').value.slice(0,2800);persist();}
-    vaultKey=null;vaultStorageKey='';sessions=[];active='';pending=null;forcedKind='';showAllHistory=false;
-    $('ksVaultPassword').value='';$('ksVault').hidden=false;
+    const c=current();if(c&&$('ksMessage')){c.draft=$('ksMessage').value.slice(0,2800);persist();}
+    sessions=[];active='';pending=null;forcedKind='';showAllHistory=false;
     $('ksAppRoot').classList.add('ks-vault-locked');
+    if($('ksMessage'))$('ksMessage').value='';
+    if($('ksHistory'))$('ksHistory').replaceChildren();
+    if($('ksProposal'))$('ksProposal').replaceChildren();
   };
-  window.KS_boot=async prefetched=>{
-    if(started)return;started=true;
-    $('ksAppRoot').classList.add('ks-vault-locked');
-    $('ksVault').hidden=false;
-    $('ksVaultOpen').addEventListener('click',()=>unlockVault(false));
-    $('ksVaultCreate').addEventListener('click',()=>unlockVault(true));
-    $('ksVaultPassword').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlockVault(false);}});
-    $('ksAppRoot').classList.remove('ks-loading');
+  window.KS_boot=()=>{
+    // UI tidak boleh memuat sejarah sebelum Access Guard mengesahkan sesi.
+    if(!window.KS_APPROVED||!/^(?:RGA1|RGA2)\.[0-9a-f]{64}$/.test(String(window.KS_guardSession||'')))return;
+    if(!loadLocalArchive())return;
+    wire();renderSessions();restoreDraft();renderExampleList();setTab('reply');
+    showOldEncryptedRecovery();
+    $('ksAppRoot').classList.remove('ks-vault-locked','ks-loading');
+    if(encryptedOldKeys().some(k=>!localStorage.getItem(MIGRATED_PREFIX+k.slice(VAULT_PREFIX.length))))
+      notice('Jika ada perbualan dalam arkib bersulit versi lama, ia masih boleh dipulihkan melalui Privasi & simpanan perbualan. Tiada kata laluan diperlukan untuk penggunaan harian.');
   };
 })();

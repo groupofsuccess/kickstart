@@ -22,7 +22,7 @@
     @media(prefers-reduced-motion:reduce){.ks-first-track::after{animation:none;width:100%}}
   </style>
   <!-- Loading CSS in the head avoids a flash of unstyled content. -->
-  <link rel="stylesheet" href="./app.css?v=20261208-systemic-audit1">
+  <link rel="stylesheet" href="./app.css?v=20261208-noextra-password2">
   <script>
   // Presentation-only: remove the first-paint cover after all blocking styles and
   // synchronous scripts have been parsed. Does not read or change Guard sessions.
@@ -298,18 +298,6 @@ body{font-size:16px;line-height:1.62}
 
 <main id="ksAppRoot" hidden aria-hidden="true" class="ks-app ks-loading">
   <header class="ks-header"><div class="ks-brand"><img class="ks-logo" src="./rg-logo.png" alt="RG" width="46" height="46" decoding="async"><div class="ks-brand-text"><strong>Sales Kick-Start</strong><span>Real Conversations. Clear Next Steps.</span></div></div><div class="ks-header-meta">For Agents &amp; Leaders</div></header>
-  <section id="ksVault" class="ks-vault-panel" aria-label="Arkib perbualan peribadi" hidden>
-    <div class="ks-vault-card">
-      <span class="ks-label">ARKIB PERIBADI</span>
-      <h2>Buka sejarah perbualan</h2>
-      <p>Sejarah kini disulitkan menggunakan kata laluan arkib pilihan anda, bukan kod login Telegram. Kata laluan ini diperlukan apabila membuka semula portal selepas login.</p>
-      <label for="ksVaultPassword">Kata laluan arkib (minimum 10 aksara)</label>
-      <input type="password" id="ksVaultPassword" autocomplete="off" minlength="10" placeholder="Kata laluan arkib peribadi" />
-      <div class="ks-action-row"><button type="button" class="ks-btn ks-primary" id="ksVaultOpen">Buka arkib</button><button type="button" class="ks-btn ks-outline" id="ksVaultCreate">Cipta arkib baharu</button></div>
-      <p id="ksVaultMessage" class="ks-help" role="status">Jika belum pernah mencipta arkib, pilih Cipta arkib baharu. Sejarah lama pada pelayar ini boleh dipindahkan dengan persetujuan anda.</p>
-      <p class="ks-help">Kata laluan arkib tidak disimpan pada pelayan atau dihantar kepada pentadbir. Jika terlupa, arkib disulitkan tidak dapat dibuka. Simpan sandaran sendiri. Jangan menggunakan kata laluan yang mudah diteka.</p>
-    </div>
-  </section>
   <div class="ks-main" id="content">
     <section class="ks-intro"><span class="ks-label">BANTUAN PRAKTIKAL</span><h1>Tak pasti apa perlu balas?</h1><p>Tampal mesej prospek atau tanya langkah kerja. Dapatkan bantuan ringkas, salin respons dan sambung perbualan.</p></section>
     <div class="ks-context" aria-label="Pilih peranan"><div class="ks-roles"><button type="button" class="ks-role" id="ksBA" aria-pressed="true">Business Agent</button><button type="button" class="ks-role" id="ksBL" aria-pressed="false">Business Leader</button></div></div>
@@ -320,8 +308,16 @@ body{font-size:16px;line-height:1.62}
         <p class="ks-autosave-status" role="status"><span aria-hidden="true">✓</span> <span id="ksSaveState">Autosimpan aktif pada pelayar ini</span></p>
         <button type="button" id="ksPrivacy" class="ks-privacy-toggle">Privasi & simpanan perbualan</button>
         <div id="ksPrivacyPanel" class="ks-privacy" hidden>
-          <p>Perbualan sebenar dan draf disimpan secara automatik dalam arkib pelayar yang disulitkan dengan kata laluan peribadi. Storan ini tidak menggunakan Google Sheets atau Google Drive pentadbir, tidak disegerakkan antara peranti, dan kekal apabila sesi pengesahan ditukar. Simpanan terhad kepada 12 sesi, tetapi arkib tidak memotong mesej lama secara automatik. Jika storan pelayar penuh, aplikasi memaparkan amaran supaya sandaran dibuat. Apabila mencapai had 12 sesi, aplikasi tidak akan memadam sesi lama secara senyap.</p>
-          <p><strong>Penting:</strong> Setiap arkib peribadi dibuka menggunakan kata laluannya sendiri selepas pengesahan Access Guard. Pengguna lain yang berkongsi profil pelayar tidak dapat membaca arkib disulitkan tanpa kata laluan tersebut. Data lama yang pernah disimpan tanpa penyulitan perlu dipindahkan secara sukarela; jangan pulihkan arkib yang bukan milik anda. Elakkan memasukkan IC, nombor telefon, alamat atau dokumen sulit.</p>
+          <p>Sejarah perbualan dan draf disimpan secara automatik dalam pelayar ini, tanpa kata laluan tambahan. Akses portal masih melalui Access Guard. Storan ini tidak menggunakan Google Sheets atau Google Drive pentadbir dan tidak disegerakkan antara peranti. Hadnya 12 sesi; mesej lama tidak dipadam secara automatik.</p>
+          <p><strong>Privasi:</strong> Jika peranti atau profil pelayar dikongsi, pengguna lain yang mendapat akses portal pada profil sama berpotensi melihat sejarah tersebut. Gunakan peranti peribadi, jangan simpan OTP atau butiran sensitif, dan jangan padam data pelayar jika belum membuat sandaran.</p>
+          <p class="ks-help" id="ksEncryptedHint" hidden>Ada arkib bersulit daripada versi terdahulu. Sejarah lama masih boleh dipulihkan sekali sahaja melalui pilihan di bawah. Penggunaan harian tidak memerlukan kata laluan arkib.</p>
+          <details id="ksEncryptedRecovery" class="ks-backup-box" hidden>
+            <summary>Pulihkan arkib bersulit versi lama (jika pernah digunakan)</summary>
+            <p class="ks-help">Hanya untuk pengguna yang pernah mencipta kata laluan arkib dalam versi sebelum ini. Masukkan kata laluan lama sekali sahaja untuk memindahkan sejarah ke simpanan pelayar biasa. Arkib bersulit asal tidak dipadam. Gunakan pada peranti sendiri sahaja.</p>
+            <label for="ksOldVaultPassword">Kata laluan arkib lama</label>
+            <input type="password" id="ksOldVaultPassword" autocomplete="off" placeholder="Kata laluan lama untuk pemulihan sahaja">
+            <button type="button" class="ks-btn ks-outline" id="ksRecoverEncrypted">Pulihkan sejarah lama</button>
+          </details>
           <p>Mesej yang dihantar untuk mendapatkan cadangan diproses melalui pelayan aplikasi dan perkhidmatan pemprosesan bahasa pihak ketiga; mesej yang ditambah melalui fungsi import tidak dihantar untuk mendapatkan cadangan sehingga anda menggunakannya dalam sesi.</p>
           <button type="button" id="ksRecoverOld" class="ks-btn ks-outline">Cari sesi lama yang pernah disimpan</button>
           <details class="ks-backup-box"><summary>Sandaran peribadi (pilihan)</summary>
@@ -405,8 +401,8 @@ body{font-size:16px;line-height:1.62}
 })();
 
 </script>
-<script src="./scenarios.js?v=20261208-systemic-audit1"></script>
-<script src="./app.js?v=20261208-systemic-audit1"></script>
+<script src="./scenarios.js?v=20261208-noextra-password2"></script>
+<script src="./app.js?v=20261208-noextra-password2"></script>
 <script>
 (()=>{'use strict';
  const KEY='RG_ACCESS_KICKSTART_SESSION_V1';
@@ -434,7 +430,7 @@ body{font-size:16px;line-height:1.62}
   finally{b.disabled=false;}
  });
  function busy(b){working=!!b;retry.disabled=!!b;login.disabled=!!b;verifyCode.disabled=!!b;login.setAttribute('aria-disabled',b?'true':'false');}
- function lock(message){if(typeof window.KS_archiveLocked==='function')window.KS_archiveLocked();window.KS_APPROVED=false;window.KS_guardSession='';app.hidden=true;app.setAttribute('aria-hidden','true');gate.hidden=false;if(message)tell(message);}
+ function lock(message){if(typeof window.KS_archiveLocked==='function')window.KS_archiveLocked();window.KS_ALREADY_BOOTED=false;window.KS_APPROVED=false;window.KS_guardSession='';app.hidden=true;app.setAttribute('aria-hidden','true');gate.hidden=false;if(message)tell(message);}
  function unlock(value,initialData){session=value;window.KS_guardSession=value;window.KS_APPROVED=true;verifyPanel.hidden=true;gate.hidden=true;app.hidden=false;app.removeAttribute('aria-hidden');retry.hidden=true;
    if(!window.KS_ALREADY_BOOTED){window.KS_ALREADY_BOOTED=true;if(typeof window.KS_boot==='function')window.KS_boot(initialData);}}
  function rpc(name,value,cb){
