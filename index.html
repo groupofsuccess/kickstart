@@ -22,7 +22,7 @@
     @media(prefers-reduced-motion:reduce){.ks-first-track::after{animation:none;width:100%}}
   </style>
   <!-- Loading CSS in the head avoids a flash of unstyled content. -->
-  <link rel="stylesheet" href="./app.css?v=20261207-autosave1">
+  <link rel="stylesheet" href="./app.css?v=20261208-systemic-audit1">
   <script>
   // Presentation-only: remove the first-paint cover after all blocking styles and
   // synchronous scripts have been parsed. Does not read or change Guard sessions.
@@ -298,18 +298,30 @@ body{font-size:16px;line-height:1.62}
 
 <main id="ksAppRoot" hidden aria-hidden="true" class="ks-app ks-loading">
   <header class="ks-header"><div class="ks-brand"><img class="ks-logo" src="./rg-logo.png" alt="RG" width="46" height="46" decoding="async"><div class="ks-brand-text"><strong>Sales Kick-Start</strong><span>Real Conversations. Clear Next Steps.</span></div></div><div class="ks-header-meta">For Agents &amp; Leaders</div></header>
+  <section id="ksVault" class="ks-vault-panel" aria-label="Arkib perbualan peribadi" hidden>
+    <div class="ks-vault-card">
+      <span class="ks-label">ARKIB PERIBADI</span>
+      <h2>Buka sejarah perbualan</h2>
+      <p>Sejarah kini disulitkan menggunakan kata laluan arkib pilihan anda, bukan kod login Telegram. Kata laluan ini diperlukan apabila membuka semula portal selepas login.</p>
+      <label for="ksVaultPassword">Kata laluan arkib (minimum 10 aksara)</label>
+      <input type="password" id="ksVaultPassword" autocomplete="off" minlength="10" placeholder="Kata laluan arkib peribadi" />
+      <div class="ks-action-row"><button type="button" class="ks-btn ks-primary" id="ksVaultOpen">Buka arkib</button><button type="button" class="ks-btn ks-outline" id="ksVaultCreate">Cipta arkib baharu</button></div>
+      <p id="ksVaultMessage" class="ks-help" role="status">Jika belum pernah mencipta arkib, pilih Cipta arkib baharu. Sejarah lama pada pelayar ini boleh dipindahkan dengan persetujuan anda.</p>
+      <p class="ks-help">Kata laluan arkib tidak disimpan pada pelayan atau dihantar kepada pentadbir. Jika terlupa, arkib disulitkan tidak dapat dibuka. Simpan sandaran sendiri. Jangan menggunakan kata laluan yang mudah diteka.</p>
+    </div>
+  </section>
   <div class="ks-main" id="content">
     <section class="ks-intro"><span class="ks-label">BANTUAN PRAKTIKAL</span><h1>Tak pasti apa perlu balas?</h1><p>Tampal mesej prospek atau tanya langkah kerja. Dapatkan bantuan ringkas, salin respons dan sambung perbualan.</p></section>
     <div class="ks-context" aria-label="Pilih peranan"><div class="ks-roles"><button type="button" class="ks-role" id="ksBA" aria-pressed="true">Business Agent</button><button type="button" class="ks-role" id="ksBL" aria-pressed="false">Business Leader</button></div></div>
     <nav class="ks-tabs" aria-label="Fungsi utama"><button type="button" id="ksTab_reply" class="ks-tab on" role="tab" aria-selected="true">Balas Sekarang</button><button type="button" id="ksTab_examples" class="ks-tab" role="tab" aria-selected="false">Contoh A–Z</button></nav>
     <section id="ksPanel_reply" role="tabpanel">
-      <article class="ks-card"><span class="ks-label">PERBUALAN PROSPEK</span><h2>Sambung sesi yang sama</h2><p class="ks-help">Satu sesi untuk satu prospek. Sejarah perbualan disimpan secara automatik dalam pelayar ini. Mesej prospek direkod apabila cadangan berjaya diperoleh. Hanya mesej yang benar-benar dihantar akan direkod sebagai balasan anda. Mesej yang tersalah rekod boleh dibetulkan melalui Ubah atau dibuang satu per satu melalui Padam.</p>
+      <article class="ks-card"><span class="ks-label">PERBUALAN PROSPEK</span><h2>Sambung sesi yang sama</h2><p class="ks-help">Satu sesi untuk satu prospek. Sejarah perbualan disimpan secara automatik dalam pelayar ini. Mesej prospek direkod apabila diproses, termasuk jika cadangan tidak tersedia. Hanya mesej yang benar-benar dihantar akan direkod sebagai balasan anda. Mesej yang tersalah rekod boleh dibetulkan melalui Ubah atau dibuang satu per satu melalui Padam.</p>
         <div class="ks-session-controls"><select id="ksSession" aria-label="Pilih sesi prospek"></select><button type="button" id="ksNew" class="ks-btn ks-outline">+ Sesi baharu</button><button type="button" id="ksRename" class="ks-btn ks-minor" title="Namakan sesi">Namakan</button><button type="button" id="ksDelete" class="ks-btn ks-minor" title="Padam sesi">Padam</button></div>
         <p class="ks-autosave-status" role="status"><span aria-hidden="true">✓</span> <span id="ksSaveState">Autosimpan aktif pada pelayar ini</span></p>
         <button type="button" id="ksPrivacy" class="ks-privacy-toggle">Privasi & simpanan perbualan</button>
         <div id="ksPrivacyPanel" class="ks-privacy" hidden>
-          <p>Perbualan sebenar dan draf disimpan secara automatik dalam storan pelayar pada peranti ini. Storan ini tidak menggunakan Google Sheets atau Google Drive pentadbir, tidak disegerakkan antara peranti, dan kekal apabila sesi pengesahan ditukar. Simpanan terhad kepada 12 sesi dan 80 mesej terakhir bagi setiap sesi. Apabila mencapai had 12 sesi, aplikasi tidak akan memadam sesi lama secara senyap.</p>
-          <p><strong>Penting:</strong> Ini simpanan pada profil pelayar, bukan akaun peribadi yang diasingkan. Pengguna lain yang log masuk ke portal menggunakan profil pelayar yang sama mungkin boleh melihat sejarah ini. Gunakan peranti peribadi dan elakkan memasukkan IC, nombor telefon, alamat atau dokumen sulit. Padam sesi yang tidak diperlukan.</p>
+          <p>Perbualan sebenar dan draf disimpan secara automatik dalam arkib pelayar yang disulitkan dengan kata laluan peribadi. Storan ini tidak menggunakan Google Sheets atau Google Drive pentadbir, tidak disegerakkan antara peranti, dan kekal apabila sesi pengesahan ditukar. Simpanan terhad kepada 12 sesi, tetapi arkib tidak memotong mesej lama secara automatik. Jika storan pelayar penuh, aplikasi memaparkan amaran supaya sandaran dibuat. Apabila mencapai had 12 sesi, aplikasi tidak akan memadam sesi lama secara senyap.</p>
+          <p><strong>Penting:</strong> Setiap arkib peribadi dibuka menggunakan kata laluannya sendiri selepas pengesahan Access Guard. Pengguna lain yang berkongsi profil pelayar tidak dapat membaca arkib disulitkan tanpa kata laluan tersebut. Data lama yang pernah disimpan tanpa penyulitan perlu dipindahkan secara sukarela; jangan pulihkan arkib yang bukan milik anda. Elakkan memasukkan IC, nombor telefon, alamat atau dokumen sulit.</p>
           <p>Mesej yang dihantar untuk mendapatkan cadangan diproses melalui pelayan aplikasi dan perkhidmatan pemprosesan bahasa pihak ketiga; mesej yang ditambah melalui fungsi import tidak dihantar untuk mendapatkan cadangan sehingga anda menggunakannya dalam sesi.</p>
           <button type="button" id="ksRecoverOld" class="ks-btn ks-outline">Cari sesi lama yang pernah disimpan</button>
           <details class="ks-backup-box"><summary>Sandaran peribadi (pilihan)</summary>
@@ -326,7 +338,7 @@ body{font-size:16px;line-height:1.62}
         </div>
         <details id="ksManualRestore" class="ks-restore-box">
           <summary>Tambah perbualan lama daripada WhatsApp</summary>
-          <p class="ks-help">Masukkan mesej mengikut turutan sebenar. Ia terus menjadi sebahagian sejarah sesi ini tanpa menjana cadangan balasan.</p>
+          <p class="ks-help">Mesej bermasa daripada eksport WhatsApp akan digabung dan disusun mengikut masa asal. Mesej tanpa masa ditambah di akhir. Import tidak menjana cadangan balasan.</p>
           <label for="ksManualWho">Siapa menghantar mesej?</label>
           <select id="ksManualWho" aria-label="Pengirim mesej lama"><option value="prospect">Prospek / Pelanggan</option><option value="agent">Saya / Leader</option></select>
           <label for="ksManualText">Tampal mesej WhatsApp</label>
@@ -337,7 +349,7 @@ body{font-size:16px;line-height:1.62}
             <label for="ksSelfName">Nama anda dalam eksport (jika ada)</label>
             <input type="text" id="ksSelfName" maxlength="70" placeholder="Contoh: Ammar">
             <label for="ksBulkText">Teks perbualan</label>
-            <textarea id="ksBulkText" maxlength="120000" rows="5" placeholder="[07/12/2026, 09:30:00] Man: Assalamualaikum..."></textarea>
+            <textarea id="ksBulkText" maxlength="500000" rows="5" placeholder="[07/12/2026, 09:30:00] Man: Assalamualaikum..."></textarea>
             <button type="button" class="ks-btn ks-outline" id="ksBulkParse">Semak mesej untuk import</button>
             <div id="ksBulkPreview"></div>
             <button type="button" class="ks-btn ks-primary" id="ksBulkConfirm" hidden>Import mesej</button>
@@ -347,8 +359,8 @@ body{font-size:16px;line-height:1.62}
       </article>
       <article class="ks-card"><span class="ks-label">LANGKAH SETERUSNYA</span><h2>Prospek cakap apa?</h2><label for="ksMessage">Tampal mesej WhatsApp atau tanyakan apa yang perlu dibuat</label>
         <textarea id="ksMessage" maxlength="2800" placeholder="Contoh: Agent saya dah diluluskan. Apa langkah pertama sampai dia dapat jualan?" aria-label="Mesej prospek"></textarea>
-        <p class="ks-help">Padam butiran peribadi sebelum tampal. Gunakan Ctrl/⌘ + Enter untuk mendapatkan cadangan.</p>
-        <div class="ks-shortcuts"><button type="button" data-sample="Salam, boleh saya tahu peluang menjadi Agent?">Calon tanya peluang</button><button type="button" data-sample="Saya nak tengok katalog dulu, boleh?">Minta katalog</button><button type="button" data-sample="Mahal juga. Ada pakej lebih murah?">Bantahan harga</button><button type="button" data-sample="Agent saya dah diluluskan. Macam mana saya bimbing dia bermula sampai jualan pertama?">Leader: Jualan pertama</button><button type="button" data-sample="Agent baharu bertanya tentang orientasi, pengenalan diri dan pendaftaran rasmi. Apa langkah bimbingan yang sesuai?">Leader: Orientasi &amp; daftar</button></div>
+        <p class="ks-help">Padam butiran peribadi sebelum tampal. Gunakan Ctrl/⌘ + Enter untuk mendapatkan cadangan. Pintasan Leader dikenali sebagai soalan kerja dan tidak direkod sebagai mesej prospek.</p>
+        <div class="ks-shortcuts"><button type="button" data-sample="Salam, boleh saya tahu peluang menjadi Agent?">Calon tanya peluang</button><button type="button" data-sample="Saya nak tengok katalog dulu, boleh?">Minta katalog</button><button type="button" data-sample="Mahal juga. Ada pakej lebih murah?">Bantahan harga</button><button type="button" data-sample-kind="internal" data-sample="Agent saya dah diluluskan. Macam mana saya bimbing dia bermula sampai jualan pertama?">Leader: Jualan pertama</button><button type="button" data-sample-kind="internal" data-sample="Agent baharu bertanya tentang orientasi, pengenalan diri dan pendaftaran rasmi. Apa langkah bimbingan yang sesuai?">Leader: Orientasi &amp; daftar</button></div>
         <button type="button" class="ks-btn ks-primary" id="ksGenerate">Cadangkan Balasan</button>
         <p class="ks-progress" id="ksProgress" role="status" hidden></p>
         <p class="ks-notice" id="ksNotice" role="status" aria-live="polite" hidden></p>
@@ -393,8 +405,8 @@ body{font-size:16px;line-height:1.62}
 })();
 
 </script>
-<script src="./scenarios.js"></script>
-<script src="./app.js?v=20261207-ai-first1"></script>
+<script src="./scenarios.js?v=20261208-systemic-audit1"></script>
+<script src="./app.js?v=20261208-systemic-audit1"></script>
 <script>
 (()=>{'use strict';
  const KEY='RG_ACCESS_KICKSTART_SESSION_V1';
@@ -422,7 +434,7 @@ body{font-size:16px;line-height:1.62}
   finally{b.disabled=false;}
  });
  function busy(b){working=!!b;retry.disabled=!!b;login.disabled=!!b;verifyCode.disabled=!!b;login.setAttribute('aria-disabled',b?'true':'false');}
- function lock(message){window.KS_APPROVED=false;window.KS_guardSession='';app.hidden=true;app.setAttribute('aria-hidden','true');gate.hidden=false;if(message)tell(message);}
+ function lock(message){if(typeof window.KS_archiveLocked==='function')window.KS_archiveLocked();window.KS_APPROVED=false;window.KS_guardSession='';app.hidden=true;app.setAttribute('aria-hidden','true');gate.hidden=false;if(message)tell(message);}
  function unlock(value,initialData){session=value;window.KS_guardSession=value;window.KS_APPROVED=true;verifyPanel.hidden=true;gate.hidden=true;app.hidden=false;app.removeAttribute('aria-hidden');retry.hidden=true;
    if(!window.KS_ALREADY_BOOTED){window.KS_ALREADY_BOOTED=true;if(typeof window.KS_boot==='function')window.KS_boot(initialData);}}
  function rpc(name,value,cb){
